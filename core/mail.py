@@ -9,10 +9,11 @@ from email.utils import parseaddr, parsedate_to_datetime
 import nh3
 from django.conf import settings
 from django.core.mail import EmailMessage, get_connection
+from django.db import transaction
 from django.utils import timezone
 
 from core import secrets as secretbox
-from core.models import MailMessage, MailSettings, MailSync
+from core.models import MailAttachment, MailMessage, MailSettings, MailSync
 
 log = logging.getLogger(__name__)
 FIRST_SYNC_LIMIT = 100
@@ -140,10 +141,29 @@ def stale(minutes=5):
     return not s.last_sync or (timezone.now() - s.last_sync).total_seconds() > minutes * 60
 
 
-def send(to, subject, body, cc="", reply_to_msg=None):
+def validate_attachments(files):
+    if len(files) > settings.MAIL_ATTACHMENT_MAX_COUNT:
+        raise MailError(f"حداکثر {settings.MAIL_ATTACHMENT_MAX_COUNT} فایل قابل پیوست است.")
+    if sum(f.size for f in files) > settings.MAIL_ATTACHMENT_MAX_MB * 1024 * 1024:
+        raise MailError(f"مجموع حجم پیوست‌ها نباید بیشتر از {settings.MAIL_ATTACHMENT_MAX_MB} مگابایت باشد.")
+    for f in files:
+        if not f.size or not f.name or len(f.name) > 255 or any(ord(c) < 32 or ord(c) == 127 for c in f.name):
+            raise MailError("نام یا محتوای فایل پیوست معتبر نیست.")
+
+
+def send(to, subject, body, cc="", reply_to_msg=None, attachments=()):
     """Send via SMTP and keep a copy in the 'sent' list."""
     if not configured():
         raise MailError("رمز صندوق ایمیل هنوز در «تنظیمات ایمیل» وارد نشده است.")
+    files = list(attachments)
+    validate_attachments(files)
+    payloads = []
+    for f in files:
+        f.seek(0)
+        content = f.read(f.size + 1)
+        if len(content) != f.size:
+            raise MailError("خواندن فایل پیوست ناموفق بود.")
+        payloads.append((f.name, content))
     c = conf()
     to_list = [a.strip() for a in re.split(r"[,;\s]+", to) if a.strip()]
     cc_list = [a.strip() for a in re.split(r"[,;\s]+", cc) if a.strip()]
@@ -153,13 +173,23 @@ def send(to, subject, body, cc="", reply_to_msg=None):
                         connection=conn)
     error = ""
     try:
-        mail.send(fail_silently=False)
+        for name, content in payloads:
+            # Preserve original bytes, including non-UTF-8 text files.
+            mail.attach(name, content, "application/octet-stream")
+        if mail.send(fail_silently=False) != 1:
+            raise MailError("SMTP did not accept the message")
     except Exception as exc:  # smtplib.* / OSError
         log.warning("mail send failed: %s", exc)
         error = f"{type(exc).__name__}: {exc}"[:300]
-    MailMessage.objects.create(
-        direction="out", from_name=c["from_name"], from_addr=c["user"],
-        to_addrs=", ".join(to_list), subject=subject[:500], body_text=body, sent_at=timezone.now(),
-        is_read=True, error=error)
+    with transaction.atomic():
+        message = MailMessage.objects.create(
+            direction="out", from_name=c["from_name"], from_addr=c["user"],
+            to_addrs=", ".join(to_list), subject=subject[:500], body_text=body, sent_at=timezone.now(),
+            is_read=True, error=error, has_attachments=bool(payloads) and not error)
+        if not error:
+            MailAttachment.objects.bulk_create([
+                MailAttachment(message=message, filename=name, size=len(content), content=content)
+                for name, content in payloads
+            ])
     if error:
         raise MailError("ارسال ایمیل ناموفق بود. تنظیمات SMTP و رمز را بررسی کنید.")

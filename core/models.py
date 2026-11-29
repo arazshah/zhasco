@@ -283,6 +283,15 @@ class MailMessage(models.Model):
         return self.subject or "(بدون موضوع)"
 
 
+class MailAttachment(models.Model):
+    """Private outgoing attachments, stored with the local mailbox database."""
+
+    message = models.ForeignKey(MailMessage, on_delete=models.CASCADE, related_name="attachments")
+    filename = models.CharField(max_length=255)
+    size = models.PositiveIntegerField()
+    content = models.BinaryField()
+
+
 class MailSync(models.Model):
     """Singleton: state of the last IMAP sync."""
 

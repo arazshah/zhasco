@@ -130,17 +130,36 @@ class ContactMessageAdmin(ModelAdmin):
 
 # --- company mailbox ------------------------------------------------------
 from django import forms  # noqa: E402
+from django.conf import settings  # noqa: E402
 from django.contrib import messages  # noqa: E402
-from django.shortcuts import redirect, render  # noqa: E402
+from django.core.exceptions import PermissionDenied  # noqa: E402
+from django.http import FileResponse  # noqa: E402
+from django.shortcuts import get_object_or_404, redirect, render  # noqa: E402
 from django.urls import path  # noqa: E402
-from django.utils.html import format_html  # noqa: E402
+from django.utils.html import format_html, format_html_join  # noqa: E402
 from django.utils.safestring import mark_safe  # noqa: E402
 from unfold.widgets import (UnfoldAdminPasswordWidget, UnfoldAdminTextareaWidget,  # noqa: E402
                             UnfoldAdminTextInputWidget)
 
 from core import mail as mailer  # noqa: E402
 from core import secrets as secretbox  # noqa: E402
-from core.models import MailMessage, MailSettings, MailSync  # noqa: E402
+from core.models import MailAttachment, MailMessage, MailSettings, MailSync  # noqa: E402
+from io import BytesIO  # noqa: E402
+
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleFileField(forms.FileField):
+    def clean(self, data, initial=None):
+        clean = super().clean
+        files = [clean(f, initial) for f in (data or [])]
+        try:
+            mailer.validate_attachments(files)
+        except mailer.MailError as exc:
+            raise forms.ValidationError(str(exc)) from exc
+        return files
 
 
 class ComposeForm(forms.Form):
@@ -149,6 +168,13 @@ class ComposeForm(forms.Form):
     cc = forms.CharField(label="رونوشت (Cc)", required=False, widget=UnfoldAdminTextInputWidget(attrs={"dir": "ltr"}))
     subject = forms.CharField(label="موضوع", max_length=300, widget=UnfoldAdminTextInputWidget())
     body = forms.CharField(label="متن", widget=UnfoldAdminTextareaWidget(attrs={"rows": 14}))
+    attachments = MultipleFileField(label="فایل‌های پیوست", required=False, widget=MultipleFileInput())
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["attachments"].help_text = (
+            f"حداکثر {settings.MAIL_ATTACHMENT_MAX_COUNT} فایل، مجموعاً {settings.MAIL_ATTACHMENT_MAX_MB} مگابایت."
+        )
 
     def clean_to(self):
         for a in [x for x in self.cleaned_data["to"].replace(";", ",").split(",") if x.strip()]:
@@ -213,6 +239,12 @@ class MailMessageAdmin(ModelAdmin):
 
     @display(description="پیوست")
     def attach(self, obj):
+        if obj.direction == "out" and obj.has_attachments:
+            return format_html_join(
+                mark_safe("<br>"), '<a href="{}">{}</a> ({} KB)',
+                ((reverse("admin:core_mailmessage_attachment", args=[a.pk]), a.filename, round(a.size / 1024, 1))
+                 for a in obj.attachments.defer("content")),
+            )
         return "دارد (برای دیدن پیوست از وب‌میل چابکان استفاده کنید)" if obj.has_attachments else "ندارد"
 
     @display(description="متن ایمیل")
@@ -251,20 +283,34 @@ class MailMessageAdmin(ModelAdmin):
         queryset.update(is_read=False)
 
     def get_urls(self):
-        return [path("write/", self.admin_site.admin_view(self.compose_view), name="core_mailmessage_compose")] + super().get_urls()
+        return [
+            path("write/", self.admin_site.admin_view(self.compose_view), name="core_mailmessage_compose"),
+            path("attachment/<int:pk>/", self.admin_site.admin_view(self.download_attachment), name="core_mailmessage_attachment"),
+        ] + super().get_urls()
+
+    def download_attachment(self, request, pk):
+        if not self.has_view_or_change_permission(request):
+            raise PermissionDenied
+        attachment = get_object_or_404(MailAttachment.objects.select_related("message"), pk=pk, message__direction="out")
+        if not self.has_view_or_change_permission(request, attachment.message):
+            raise PermissionDenied
+        return FileResponse(BytesIO(attachment.content), as_attachment=True, filename=attachment.filename,
+                            content_type="application/octet-stream")
 
     def compose_view(self, request):
+        if not self.has_change_permission(request):
+            raise PermissionDenied
         initial = {}
         reply = MailMessage.objects.filter(pk=request.GET.get("reply"), direction="in").first()
         if reply:
             quoted = "\n".join("> " + ln for ln in reply.body_text.splitlines()[:40])
             subj = reply.subject if reply.subject.lower().startswith("re:") else f"Re: {reply.subject}"
             initial = {"to": reply.from_addr, "subject": subj, "body": f"\n\n\n--- پیام اصلی از {reply.from_addr} ---\n{quoted}"}
-        form = ComposeForm(request.POST or None, initial=initial)
+        form = ComposeForm(request.POST if request.method == "POST" else None, request.FILES or None, initial=initial)
         if request.method == "POST" and form.is_valid():
             d = form.cleaned_data
             try:
-                mailer.send(d["to"], d["subject"], d["body"], d["cc"])
+                mailer.send(d["to"], d["subject"], d["body"], d["cc"], attachments=d["attachments"])
                 messages.success(request, "ایمیل ارسال شد.")
                 return redirect("admin:core_mailmessage_changelist")
             except mailer.MailError as exc:
