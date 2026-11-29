@@ -6,7 +6,7 @@ from core.models import Office, SiteSettings
 
 def site(request):
     s = SiteSettings.load()
-    now = jdatetime.datetime.fromgregorian(datetime=timezone.now())
+    now = jdatetime.datetime.fromgregorian(datetime=timezone.localtime())
     socials = [(l, u) for l, u in [("اینستاگرام", s.instagram), ("لینکدین", s.linkedin), ("تلگرام", s.telegram),
                                    ("ایتا", s.eitaa), ("واتساپ", s.whatsapp)] if u]
     return {

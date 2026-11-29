@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load zh %}
+{% block title %}بخشنامه‌ها و آیین‌نامه‌ها | {{ site.company_name }}{% endblock %}
+{% block content %}
+{% include "partials/page_head.html" with title="بخشنامه‌ها و آیین‌نامه‌ها" lead="آرشیو اسناد و مقررات؛ جست‌وجو و دریافت فایل اصلی بخشنامه‌ها و آیین‌نامه‌ها." %}
+<div class="page"><div class="wrap">
+  <form class="filters regulation-filters" method="get" role="search">
+    <div class="field"><label for="q">جست‌وجو</label><input id="q" name="q" value="{{ q }}" maxlength="150" placeholder="عنوان، شماره یا شرح سند"></div>
+    <div class="field"><label for="kind">نوع سند</label><select id="kind" name="kind"><option value="">همه اسناد</option>{% for value, label in kinds %}<option value="{{ value }}" {% if kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="btn" type="submit">جست‌وجو</button>
+    {% if q or kind %}<a class="btn btn-ghost" href="{% url 'regulations:list' %}">پاک کردن فیلترها</a>{% endif %}
+  </form>
+  <p class="result-count">{{ page.paginator.count|fa_num }} سند یافت شد</p>
+  {% if page.object_list %}<div class="pgrid regulation-grid">
+    {% for document in page.object_list %}
+    <article class="pcard post regulation-card">
+      {% if document.cover %}<img class="regulation-cover" src="{{ document.cover.url }}" alt="تصویر {{ document.title }}" loading="lazy">{% else %}<div class="regulation-placeholder" aria-hidden="true">▤</div>{% endif %}
+      <div class="pcard-top"><span class="tag">{{ document.get_kind_display }}</span><span class="muted">{{ document.issued_on|jdate }}</span></div>
+      <h2 class="pcard-title">{{ document.title }}</h2>
+      <div class="pcard-meta">شماره سند: {{ document.number|fa }}</div>
+      <p class="muted">{{ document.summary }}</p>
+      <div class="regulation-action"><a class="btn btn-sm" href="{{ document.file.url }}" download>دانلود فایل اصلی</a></div>
+    </article>
+    {% endfor %}
+  </div>{% else %}<p class="empty">{% if q or kind %}سندی با این جست‌وجو پیدا نشد.{% else %}هنوز سندی منتشر نشده است.{% endif %}</p>{% endif %}
+  {% if page.paginator.num_pages > 1 %}<nav class="pager" aria-label="صفحه‌بندی">
+    {% for n in page.paginator.page_range %}{% if n == page.number %}<span class="cur" aria-current="page">{{ n|fa }}</span>{% else %}<a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ n }}">{{ n|fa }}</a>{% endif %}{% endfor %}
+  </nav>{% endif %}
+</div></div>
+{% endblock %}

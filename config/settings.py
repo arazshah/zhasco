@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "core",
     "projects",
     "news",
+    "regulations",
     "careers",
 ]
 
@@ -185,6 +186,7 @@ UNFOLD = {
                     {"title": "پروژه‌ها", "icon": "engineering", "link": reverse_lazy("admin:projects_project_changelist")},
                     {"title": "حوزه‌های خدمات", "icon": "construction", "link": reverse_lazy("admin:projects_servicearea_changelist")},
                     {"title": "اخبار و مقالات", "icon": "newspaper", "link": reverse_lazy("admin:news_post_changelist")},
+                    {"title": "بخشنامه‌ها و آیین‌نامه‌ها", "icon": "description", "link": reverse_lazy("admin:regulations_regulation_changelist")},
                     {"title": "کارفرمایان", "icon": "business", "link": reverse_lazy("admin:core_client_changelist")},
                 ],
             },

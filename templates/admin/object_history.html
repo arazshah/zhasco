@@ -1,0 +1,44 @@
+{% extends "admin/base_site.html" %}
+{% load i18n zh %}
+
+{% block content %}
+{% if action_list %}
+  <div class="border border-base-200 mb-3 overflow-auto w-full rounded-default dark:border-base-800">
+    <table class="border-spacing-none border-separate w-full">
+      <thead class="text-important whitespace-nowrap">
+        <tr class="*:font-semibold *:px-3 *:py-2 *:text-left">
+          <th>تاریخ و ساعت (شمسی)</th>
+          <th>{% trans "User" %}</th>
+          <th>{% trans "Action" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for action in action_list %}
+          <tr class="*:border-t *:border-base-200 *:px-3 *:py-2 *:text-left *:dark:border-base-800">
+            <td class="whitespace-nowrap">{{ action.action_time|jdate:"datetime" }}</td>
+            <td>{{ action.user.get_username }}{% if action.user.get_full_name %} ({{ action.user.get_full_name }}){% endif %}</td>
+            <td>{{ action.get_change_message }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="bg-base-50 flex my-4 items-center p-3 rounded-default dark:bg-base-800">
+    {% if pagination_required %}
+      {% for i in page_range %}
+        <span class="pr-4">
+          {% if i == action_list.paginator.ELLIPSIS or i == action_list.number %}
+            {{ i }}
+          {% else %}
+            <a href="?{{ page_var }}={{ i }}">{{ i }}</a>
+          {% endif %}
+        </span>
+      {% endfor %}
+    {% endif %}
+    {{ action_list.paginator.count|fa }} {% blocktranslate count counter=action_list.paginator.count %}entry{% plural %}entries{% endblocktranslate %}
+  </div>
+{% else %}
+  {% trans 'This object doesn’t have a change history. It probably wasn’t added via this admin site.' as message %}
+  {% include "unfold/helpers/messages/info.html" with message=message %}
+{% endif %}
+{% endblock %}
