@@ -19,6 +19,7 @@ urlpatterns = [
     path("", include("core.urls")),
     path("", include("projects.urls")),
     path("", include("news.urls")),
+    path("regulations/", include("regulations.urls")),
     path("", include("careers.urls")),
     # Uploaded media is served by Django (small site, single container; files live on the persistent volume).
     re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),

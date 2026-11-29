@@ -37,6 +37,7 @@
       <a href="{% url 'core:team' %}" {% if p == 'team' %}aria-current="page"{% endif %}>تیم ما</a>
       <a href="{% url 'core:quality' %}" {% if p == 'quality' %}aria-current="page"{% endif %}>کیفیت و گواهینامه‌ها</a>
       <a href="{% url 'news:list' %}" {% if n == 'news' %}aria-current="page"{% endif %}>اخبار</a>
+      <a href="{% url 'regulations:list' %}" {% if n == 'regulations' %}aria-current="page"{% endif %}>بخشنامه‌ها و آیین‌نامه‌ها</a>
       <a class="btn btn-sm nav-cta" href="{% url 'core:contact' %}">تماس با ما</a>
       {% endwith %}
     </nav>
@@ -57,6 +58,7 @@
       <ul>
         <li><a href="{% url 'projects:list' %}">پروژه‌ها</a></li>
         <li><a href="{% url 'projects:services' %}">خدمات</a></li>
+        <li><a href="{% url 'regulations:list' %}">بخشنامه‌ها و آیین‌نامه‌ها</a></li>
         <li><a href="{% url 'core:rnd' %}">پژوهش و توسعه</a></li>
         <li><a href="{% url 'careers:list' %}">فرصت‌های شغلی</a></li>
         <li><a href="{% url 'core:contact' %}">تماس با ما</a></li>
