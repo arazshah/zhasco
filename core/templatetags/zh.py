@@ -1,3 +1,5 @@
+import datetime
+
 import jdatetime
 import nh3
 from django import template
@@ -35,9 +37,12 @@ def fa_num(value):
 def jdate(value, fmt="long"):
     if not value:
         return ""
-    if timezone.is_aware(value):
-        value = timezone.localtime(value)
-    jd = jdatetime.datetime.fromgregorian(datetime=value)
+    if isinstance(value, datetime.datetime):
+        if timezone.is_aware(value):
+            value = timezone.localtime(value)
+        jd = jdatetime.datetime.fromgregorian(datetime=value)
+    else:
+        jd = jdatetime.date.fromgregorian(date=value)
     if fmt == "short":
         return fa(f"{jd.year}/{jd.month:02d}/{jd.day:02d}")
     return fa(f"{jd.day} {MONTHS[jd.month - 1]} {jd.year}")
