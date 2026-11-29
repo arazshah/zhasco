@@ -1,10 +1,22 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.models import User
 from django.db import models
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from unfold.admin import ModelAdmin
 from unfold.contrib.forms.widgets import WysiwygWidget
 from unfold.decorators import action, display
+from core.jalali import JalaliAdminMixin
+from core.templatetags.zh import jdate
+
+
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class JalaliUserAdmin(JalaliAdminMixin, UserAdmin):
+    pass
 
 from core.models import (Certificate, Client, ContactMessage, Office, OrgUnit, Province, RndResource,
                          SiteSettings, TeamMember, TimelineEvent, ValueItem)
@@ -111,17 +123,16 @@ class ContactMessageAdmin(ModelAdmin):
     list_display = ["name", "subject", "phone", "email", "created_display", "ip", "is_read"]
     list_filter = ["is_read"]
     search_fields = ["name", "subject", "message", "phone", "email"]
-    readonly_fields = ["name", "phone", "email", "subject", "message", "created_at", "ip"]
-    fields = ["name", "phone", "email", "subject", "message", "created_at", "ip", "is_read", "note"]
+    readonly_fields = ["name", "phone", "email", "subject", "message", "created_display", "ip"]
+    fields = ["name", "phone", "email", "subject", "message", "created_display", "ip", "is_read", "note"]
     actions = ["mark_read"]
 
     def has_add_permission(self, request):
         return False
 
-    @display(description="زمان")
+    @display(description="زمان (شمسی)", ordering="created_at")
     def created_display(self, obj):
-        from core.templatetags.zh import jdate
-        return jdate(obj.created_at, "short")
+        return jdate(obj.created_at, "datetime")
 
     @action(description="علامت‌گذاری به‌عنوان خوانده‌شده")
     def mark_read(self, request, queryset):
@@ -165,8 +176,8 @@ class MailMessageAdmin(ModelAdmin):
     actions_list = ["sync_inbox", "new_mail"]
     actions = ["mark_read", "mark_unread"]
     list_per_page = 30
-    readonly_fields = ["kind", "party_full", "to_addrs", "sent_at", "attach", "body_view", "reply_link", "error"]
-    fields = ["kind", "party_full", "to_addrs", "sent_at", "attach", "body_view", "error", "reply_link"]
+    readonly_fields = ["kind", "party_full", "to_addrs", "when", "attach", "body_view", "reply_link", "error"]
+    fields = ["kind", "party_full", "to_addrs", "when", "attach", "body_view", "error", "reply_link"]
 
     def has_add_permission(self, request):
         return False
@@ -197,11 +208,9 @@ class MailMessageAdmin(ModelAdmin):
     def party_full(self, obj):
         return f"{obj.from_name} <{obj.from_addr}>" if obj.from_name else obj.from_addr
 
-    @display(description="تاریخ")
+    @display(description="تاریخ (شمسی)", ordering="sent_at")
     def when(self, obj):
-        from core.templatetags.zh import fa, jdate
-        from django.utils import timezone
-        return f"{jdate(obj.sent_at, 'short')} {fa(timezone.localtime(obj.sent_at).strftime('%H:%M'))}"
+        return jdate(obj.sent_at, "datetime")
 
     @display(description="نوع", label={"دریافتی": "info", "ارسالی": "success"})
     def kind(self, obj):
