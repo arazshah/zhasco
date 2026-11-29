@@ -43,6 +43,9 @@ def jdate(value, fmt="long"):
         jd = jdatetime.datetime.fromgregorian(datetime=value)
     else:
         jd = jdatetime.date.fromgregorian(date=value)
+    if fmt == "datetime":
+        return fa(f"{jd.year}/{jd.month:02d}/{jd.day:02d}" +
+                  (f" {jd.hour:02d}:{jd.minute:02d}" if isinstance(value, datetime.datetime) else ""))
     if fmt == "short":
         return fa(f"{jd.year}/{jd.month:02d}/{jd.day:02d}")
     return fa(f"{jd.day} {MONTHS[jd.month - 1]} {jd.year}")

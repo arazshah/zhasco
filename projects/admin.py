@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from django.db import models
 from unfold.admin import ModelAdmin, TabularInline
@@ -6,6 +7,15 @@ from unfold.contrib.forms.widgets import WysiwygWidget
 from unfold.decorators import action, display
 
 from projects.models import Project, ProjectImage, ServiceArea
+from core.jalali import JalaliDateTextField
+
+
+class ProjectForm(forms.ModelForm):
+    contract_date = JalaliDateTextField(label="تاریخ قرارداد (شمسی)", required=False, max_length=10)
+
+    class Meta:
+        model = Project
+        fields = "__all__"
 
 
 class ProjectImageInline(TabularInline):
@@ -29,6 +39,7 @@ class ServiceAreaAdmin(ModelAdmin):
 
 @admin.register(Project)
 class ProjectAdmin(ModelAdmin):
+    form = ProjectForm
     list_display = ["short_title", "province", "service", "client_short", "status_badge", "end_label", "is_featured", "is_published"]
     list_editable = ["is_featured", "is_published"]
     list_filter = [("province", RelatedDropdownFilter), ("service", RelatedDropdownFilter),

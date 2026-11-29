@@ -36,7 +36,7 @@
       {% for m in recent_messages %}
         <a class="zh-row zh-link" href="{% url 'admin:core_contactmessage_change' m.pk %}">
           <span>{% if not m.is_read %}<i class="zh-dot"></i>{% endif %}{{ m.name }} — {{ m.subject|default:"بدون موضوع" }}</span>
-          <small>{{ m.created_at|jdate:"short" }}</small>
+          <small>{{ m.created_at|jdate:"datetime" }}</small>
         </a>
       {% empty %}<p class="zh-muted">پیامی دریافت نشده است.</p>{% endfor %}
     </section>
@@ -46,7 +46,7 @@
       {% for a in recent_applications %}
         <a class="zh-row zh-link" href="{% url 'admin:careers_jobapplication_change' a.pk %}">
           <span>{% if not a.is_read %}<i class="zh-dot"></i>{% endif %}{{ a.name }} — {{ a.posting|default:"درخواست عمومی" }}</span>
-          <small>{{ a.created_at|jdate:"short" }}</small>
+          <small>{{ a.created_at|jdate:"datetime" }}</small>
         </a>
       {% empty %}<p class="zh-muted">رزومه‌ای دریافت نشده است.</p>{% endfor %}
     </section>
