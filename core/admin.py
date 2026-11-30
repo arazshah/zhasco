@@ -4,7 +4,9 @@ from django.contrib.auth.models import User
 from django.db import models
 from django.http import HttpResponseRedirect
 from django.urls import reverse
+from django.utils.html import format_html
 from unfold.admin import ModelAdmin
+from unfold.forms import UserCreationForm, UserChangeForm, AdminPasswordChangeForm
 from unfold.contrib.forms.widgets import WysiwygWidget
 from unfold.decorators import action, display
 from core.jalali import JalaliAdminMixin
@@ -15,8 +17,10 @@ admin.site.unregister(User)
 
 
 @admin.register(User)
-class JalaliUserAdmin(JalaliAdminMixin, UserAdmin):
-    pass
+class JalaliUserAdmin(JalaliAdminMixin, UserAdmin, ModelAdmin):
+    add_form = UserCreationForm
+    form = UserChangeForm
+    change_password_form = AdminPasswordChangeForm
 
 from core.models import (Certificate, Client, ContactMessage, Office, OrgUnit, Province, RndResource,
                          SiteSettings, TeamMember, TimelineEvent, ValueItem)
@@ -94,9 +98,13 @@ class CertificateAdmin(ModelAdmin):
 
 @admin.register(Client)
 class ClientAdmin(ModelAdmin):
-    list_display = ["name", "is_published", "order"]
+    list_display = ["name", "is_published", "order", "portal_accounts"]
     list_editable = ["is_published", "order"]
     search_fields = ["name"]
+
+    @admin.display(description='حساب کارفرما')
+    def portal_accounts(self, obj):
+        return format_html('<a target="_top" href="{}?client={}&amp;tab=accounts">مدیریت پرتال کارفرما</a>', reverse('admin:portal_workspace'), obj.pk)
 
 
 @admin.register(ValueItem)

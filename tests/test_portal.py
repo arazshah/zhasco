@@ -9,7 +9,8 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from portal.models import AccessLog, Attachment, Document, Membership, Revision
+from core.models import Client
+from portal.models import AccessLog, Attachment, Document, EmployerAccount, Membership, Revision
 from projects.models import Project
 
 
@@ -94,3 +95,46 @@ class PortalTests(TestCase):
         self.assertEqual(response.status_code, 302)
         revision = Revision.objects.get(document=self.document, version=3)
         self.assertTrue((Path(self.directory.name) / 'private_project_files' / revision.attachments.get().key).exists())
+
+    def test_create_and_manage_employer_account(self):
+        employer = Client.objects.create(name='کارفرمای آزمایشی')
+        self.client.force_login(self.admin)
+        add_url = reverse('admin:portal_employeraccount_add')
+        self.assertContains(self.client.get(add_url, {'client': employer.pk}), 'name="username"')
+        self.assertContains(self.client.get(reverse('admin:auth_user_add')), 'name="password1"')
+        response = self.client.post(add_url, {
+            'client': employer.pk, 'username': 'employer-new', 'password': 'Employer-strong-77!',
+            'active': 'on', 'projects': [self.first.pk], '_save': '1',
+        })
+        self.assertEqual(response.status_code, 302)
+        account = EmployerAccount.objects.get(client=employer)
+        self.assertTrue(account.user.check_password('Employer-strong-77!'))
+        self.assertFalse(account.user.is_staff)
+        self.assertFalse(account.user.is_superuser)
+        self.client.force_login(account.user)
+        self.assertContains(self.client.get(reverse('portal:index')), self.first.title)
+        self.assertNotContains(self.client.get(reverse('portal:index')), self.second.title)
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse('admin:portal_employeraccount_change', args=[account.pk]), {
+            'username': 'employer-new', 'password': '', 'active': 'on', 'projects': [self.second.pk], '_save': '1',
+        })
+        self.assertEqual(response.status_code, 302)
+        account.user.refresh_from_db()
+        self.assertTrue(account.user.check_password('Employer-strong-77!'))
+        self.assertFalse(Membership.objects.get(user=account.user, project=self.first).active)
+        self.assertTrue(Membership.objects.get(user=account.user, project=self.second).active)
+
+    def test_workspace_tabs(self):
+        employer = Client.objects.create(name=self.first.client)
+        self.client.force_login(self.admin)
+        url = reverse('admin:portal_workspace')
+        for tab in ['employer', 'accounts', 'projects', 'members', 'documents', 'revisions', 'logs']:
+            with self.subTest(tab=tab):
+                response = self.client.get(url, {'client': employer.pk, 'project': self.first.pk, 'tab': tab})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context['selected_project'], self.first)
+                self.assertContains(response, 'name="portal_editor"')
+                self.assertTrue(response.context['frame_url'])
+                self.assertEqual(self.client.get(response.context['frame_url']).status_code, 200)
+        self.client.force_login(self.customer)
+        self.assertEqual(self.client.get(url).status_code, 302)
