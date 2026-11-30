@@ -41,6 +41,18 @@ class Membership(models.Model):
         return f'{self.project} — {self.user}'
 
 
+class EmployerAccount(models.Model):
+    client = models.ForeignKey('core.Client', on_delete=models.PROTECT, related_name='portal_accounts', verbose_name='کارفرما')
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='employer_account', verbose_name='حساب کاربری')
+
+    class Meta:
+        verbose_name = 'حساب کارفرما'
+        verbose_name_plural = 'حساب‌های کارفرمایان'
+
+    def __str__(self):
+        return f'{self.client} — {self.user}'
+
+
 class Document(models.Model):
     CATEGORY = [('contract', 'قرارداد و تضامین'), ('letter', 'مکاتبات'), ('statement', 'صورت‌وضعیت‌ها'), ('other', 'صورت‌جلسات و سایر مدارک')]
     project = models.ForeignKey('projects.Project', on_delete=models.PROTECT, related_name='portal_documents', verbose_name='پروژه')

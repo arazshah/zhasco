@@ -1,0 +1,48 @@
+{% extends 'admin/base.html' %}
+{% load static zh %}
+
+{% block content %}
+<div class="portal-workspace">
+  <h1>مدیریت پرتال کارفرمایان</h1>
+  <form class="workspace-context" method="get">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <label>کارفرما
+      <select name="client" onchange="this.form.elements.project.value=''; this.form.submit()">
+        <option value="">انتخاب کارفرما</option>
+        {% for client in clients %}<option value="{{ client.pk }}" {% if selected_client.pk == client.pk %}selected{% endif %}>{{ client.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>پروژه
+      <select name="project" onchange="this.form.submit()" {% if not selected_client %}disabled{% endif %}>
+        <option value="">انتخاب پروژه</option>
+        {% for project in projects %}<option value="{{ project.pk }}" {% if selected_project.pk == project.pk %}selected{% endif %}>{{ project.title }} — {{ project.get_status_display }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="workspace-button">نمایش / تازه‌سازی</button>
+  </form>
+  <nav class="workspace-tabs" aria-label="مراحل مدیریت پرتال">
+    {% for key,label,href in tabs %}<a href="{{ href }}" {% if tab == key %}aria-current="page"{% endif %}>{{ forloop.counter|fa }}. {{ label }}</a>{% endfor %}
+  </nav>
+  <section class="workspace-panel">
+    <div class="workspace-toolbar">
+      {% for label,href in actions %}<a class="workspace-button" href="{{ href }}" target="portal_editor">{{ label }}</a>{% endfor %}
+      {% if frame_url %}<a class="workspace-button workspace-outline" href="{{ frame_url }}" target="portal_editor">فهرست / فرم اصلی</a>{% endif %}
+    </div>
+    {% if frame_url %}
+      <iframe id="portal_editor" name="portal_editor" src="{{ frame_url }}" title="فرم‌های مدیریت پرتال" class="workspace-frame"></iframe>
+    {% elif tab == 'projects' and selected_client %}
+      <p class="workspace-empty">برای ویرایش پروژه، از بالای صفحه آن را انتخاب کنید. برای پروژه‌ای که هنوز ثبت نشده است، «ثبت پروژه جدید» را انتخاب کنید.</p>
+      <iframe id="portal_editor" name="portal_editor" src="about:blank" title="فرم ثبت پروژه" class="workspace-frame"></iframe>
+    {% else %}
+      <p class="workspace-empty">{% if not selected_client %}ابتدا یک کارفرما را در بالای صفحه انتخاب یا در تب کارفرما ثبت کنید.{% else %}ابتدا پروژه موردنظر را در بالای صفحه انتخاب کنید. پروژه‌های مرتبط با نام کارفرما یا حساب‌های او در این فهرست قابل انتخاب هستند.{% endif %}</p>
+    {% endif %}
+  </section>
+  <div class="workspace-footer">
+    {% if previous_step %}<a class="workspace-button workspace-outline" href="{{ previous_step.2 }}">مرحله قبل: {{ previous_step.1 }}</a>{% endif %}
+    {% if next_step %}<a class="workspace-button" href="{{ next_step.2 }}">مرحله بعد: {{ next_step.1 }}</a>{% endif %}
+    <a href="{% url 'portal:index' %}" target="_blank" rel="noopener">مشاهده پنل کارفرمایان ↗</a>
+  </div>
+</div>
+<script src="{% static 'js/portal_workspace.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'css/portal_workspace.css' %}">
+{% endblock %}

@@ -1,16 +1,182 @@
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django import forms
 from django.contrib import admin, messages
+from django.contrib.auth import get_user_model, password_validation
+from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db import transaction
-from django.urls import reverse
+from django.db.models import Q
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import render
+from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
+from unfold.widgets import UnfoldAdminTextInputWidget, UnfoldAdminPasswordWidget, UnfoldAdminCheckboxSelectMultipleWidget, UnfoldBooleanWidget
 
 from core.jalali import JalaliAdminMixin
 from core.templatetags.zh import jdate
-from .models import AccessLog, Attachment, Document, Membership, Revision, validate_file
+from .models import AccessLog, Attachment, Document, EmployerAccount, Membership, Revision, validate_file
+from projects.models import Project
+from core.models import Client
+
+
+class EmployerProjectChoice(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, obj):
+        return f'{obj.client} — {obj.title}'
+
+
+class EmployerAccountForm(forms.ModelForm):
+    username = forms.CharField(label='نام کاربری', max_length=150, validators=[UnicodeUsernameValidator()], widget=UnfoldAdminTextInputWidget)
+    password = forms.CharField(label='رمز عبور', required=False, widget=UnfoldAdminPasswordWidget, help_text='برای حساب جدید الزامی است؛ هنگام ویرایش برای حفظ رمز قبلی خالی بگذارید.')
+    active = forms.BooleanField(label='حساب فعال', required=False, initial=True, widget=UnfoldBooleanWidget)
+    projects = EmployerProjectChoice(label='پروژه‌های مجاز در حال اجرا', queryset=Project.objects.none(), required=False, widget=UnfoldAdminCheckboxSelectMultipleWidget, help_text='فقط پروژه‌های انتخاب‌شده برای این حساب قابل مشاهده هستند. نام کارفرمای هر پروژه کنار عنوان آمده است.')
+
+    class Meta:
+        model = EmployerAccount
+        fields = ['client']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['projects'].queryset = Project.objects.filter(status='ongoing').order_by('client', 'title')
+        if self.instance.pk:
+            user = self.instance.user
+            self.fields['username'].initial = user.username
+            self.fields['active'].initial = user.is_active
+            self.fields['projects'].initial = Membership.objects.filter(user=user, active=True, project__status='ongoing').values_list('project_id', flat=True)
+            self.fields['client'].disabled = True
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        existing = get_user_model().objects.filter(username=username)
+        if self.instance.pk:
+            existing = existing.exclude(pk=self.instance.user_id)
+        if existing.exists():
+            raise forms.ValidationError('این نام کاربری قبلاً ثبت شده است.')
+        return username
+
+    def clean(self):
+        data = super().clean()
+        password = data.get('password')
+        if not self.instance.pk and not password:
+            self.add_error('password', 'رمز عبور را وارد کنید.')
+        if password:
+            try:
+                password_validation.validate_password(password, get_user_model()(username=data.get('username', '')))
+            except forms.ValidationError as exc:
+                self.add_error('password', exc)
+        return data
+
+
+@admin.register(EmployerAccount)
+class EmployerAccountAdmin(ModelAdmin):
+    form = EmployerAccountForm
+    fields = ['client', 'username', 'password', 'active', 'projects']
+    list_display = ['client', 'user', 'account_active', 'project_count']
+    search_fields = ['client__name', 'user__username']
+    list_filter = ['client']
+
+    def get_urls(self):
+        return [path('workspace/', self.admin_site.admin_view(self.workspace), name='portal_workspace')] + super().get_urls()
+
+    def workspace(self, request):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+
+        def url(name, args=None, **params):
+            result = reverse(f'admin:{name}', args=args)
+            return f'{result}?{urlencode(params)}' if params else result
+
+        def selected(queryset, key):
+            value = request.GET.get(key, '')
+            return queryset.filter(pk=int(value)).first() if value.isascii() and value.isdecimal() and len(value) <= 18 else None
+
+        clients = Client.objects.all().order_by('name', 'pk')
+        client = selected(clients, 'client')
+        projects = Project.objects.none()
+        if client:
+            projects = Project.objects.filter(Q(client=client.name) | Q(portal_memberships__user__employer_account__client=client)).distinct().order_by('title')
+        project = selected(projects, 'project')
+        tabs = [('employer', 'کارفرما'), ('projects', 'پروژه‌ها'), ('accounts', 'حساب‌های کاربری'), ('members', 'نمایندگان و دسترسی‌ها'), ('documents', 'پرونده اسناد'), ('revisions', 'نسخه‌ها و انتشار'), ('logs', 'سوابق دسترسی')]
+        tab = request.GET.get('tab', 'employer')
+        if tab not in dict(tabs):
+            tab = 'employer'
+        tab_links = [(key, label, url('portal_workspace', client=client.pk if client else '', project=project.pk if project else '', tab=key)) for key, label in tabs]
+        actions = []
+        frame_url = ''
+        if tab == 'employer':
+            frame_url = url('core_client_change', [client.pk]) if client else url('core_client_changelist')
+            actions = [('فهرست کارفرمایان', url('core_client_changelist')), ('ثبت کارفرما', url('core_client_add'))]
+        elif client and tab == 'accounts':
+            frame_url = url('portal_employeraccount_changelist', client__id__exact=client.pk)
+            actions = [('ساخت حساب و تخصیص پروژه', url('portal_employeraccount_add', client=client.pk, _changelist_filters=urlencode({'client__id__exact': client.pk})))]
+        elif client and tab == 'projects':
+            frame_url = url('projects_project_change', [project.pk]) if project else ''
+            actions = [('ثبت پروژه جدید', url('projects_project_add', client=client.name))]
+            if project:
+                actions.insert(0, ('ویرایش پروژه', frame_url))
+        elif project and tab == 'members':
+            frame_url = url('portal_membership_changelist', project__id__exact=project.pk)
+            actions = [('افزودن نماینده', url('portal_membership_add', project=project.pk, _changelist_filters=urlencode({'project__id__exact': project.pk})))]
+        elif project and tab == 'documents':
+            frame_url = url('portal_document_changelist', project__id__exact=project.pk)
+            actions = [('ثبت پرونده سند', url('portal_document_add', project=project.pk, _changelist_filters=urlencode({'project__id__exact': project.pk})))]
+        elif project and tab == 'revisions':
+            frame_url = url('portal_revision_changelist', document__project__id__exact=project.pk)
+            actions = [('پرونده‌ها و ثبت نسخه', url('portal_document_changelist', project__id__exact=project.pk))]
+        elif project and tab == 'logs':
+            frame_url = url('portal_accesslog_changelist', attachment__revision__document__project__id__exact=project.pk)
+        step = [key for key, _ in tabs].index(tab)
+        context = {**self.admin_site.each_context(request), 'title': 'مدیریت پرتال کارفرمایان', 'clients': clients,
+                   'selected_client': client, 'projects': projects, 'selected_project': project, 'tab': tab,
+                   'tabs': tab_links, 'actions': actions, 'frame_url': frame_url,
+                   'previous_step': tab_links[step - 1] if step else None,
+                   'next_step': tab_links[step + 1] if step + 1 < len(tab_links) else None}
+        return render(request, 'admin/portal/workspace.html', context)
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description='فعال', boolean=True)
+    def account_active(self, obj):
+        return obj.user.is_active
+
+    @admin.display(description='پروژه‌های فعال')
+    def project_count(self, obj):
+        return Membership.objects.filter(user=obj.user, active=True, project__status='ongoing').count()
+
+    def save_model(self, request, obj, form, change):
+        user = obj.user if change else get_user_model()()
+        user.username = form.cleaned_data['username']
+        user.is_active = form.cleaned_data['active']
+        user.is_staff = False
+        user.is_superuser = False
+        if form.cleaned_data['password']:
+            user.set_password(form.cleaned_data['password'])
+        user.save()
+        obj.user = user
+        super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        user = form.instance.user
+        projects = form.cleaned_data['projects']
+        Membership.objects.filter(user=user, project__status='ongoing').exclude(project__in=projects).update(active=False)
+        for project in projects:
+            Membership.objects.update_or_create(user=user, project=project, defaults={'active': True})
 
 
 class MembershipInline(TabularInline):
@@ -35,7 +201,7 @@ class DocumentInline(TabularInline):
 class MembershipAdmin(ModelAdmin):
     list_display = ['project', 'user', 'active']
     search_fields = ['project__title', 'user__username']
-    list_filter = ['active']
+    list_filter = ['active', 'project']
 
 
 @admin.register(Document)
@@ -175,6 +341,7 @@ class RevisionAdmin(JalaliAdminMixin, ModelAdmin):
 class AccessLogAdmin(ModelAdmin):
     list_display = ['user', 'attachment', 'action', 'jalali_time']
     search_fields = ['user__username', 'attachment__title']
+    list_filter = ['attachment__revision__document__project']
     def has_add_permission(self, request):
         return False
     def has_change_permission(self, request, obj=None):
