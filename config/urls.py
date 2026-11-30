@@ -14,6 +14,7 @@ sitemaps = {"static": StaticSitemap, "services": ServiceSitemap, "projects": Pro
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("portal/", include("portal.urls")),
     path("robots.txt", core_views.robots),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("", include("core.urls")),

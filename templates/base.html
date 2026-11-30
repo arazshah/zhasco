@@ -39,6 +39,7 @@
       <a href="{% url 'news:list' %}" {% if n == 'news' %}aria-current="page"{% endif %}>اخبار</a>
       <a href="{% url 'regulations:list' %}" {% if n == 'regulations' %}aria-current="page"{% endif %}>بخشنامه‌ها و آیین‌نامه‌ها</a>
       <a class="btn btn-sm nav-cta" href="{% url 'core:contact' %}">تماس با ما</a>
+      <a href="{% url 'portal:index' %}">پنل کارفرمایان</a>
       {% endwith %}
     </nav>
   </div>

@@ -1,0 +1,3 @@
+{% extends 'portal/layout.html' %}{% load zh %}
+{% block title %}پروژه‌های من{% endblock %}
+{% block portal %}<h1>پروژه‌های من</h1>{% for project in projects %}<article class="portal-card"><h2><a href="{% url 'portal:project' project.pk %}">{{ project.title }}</a></h2><p>{{ project.client }} · در حال اجرا</p><p>آخرین انتشار: {{ project.latest|jdate|default:'—' }}</p></article>{% empty %}<p>پروژه فعالی به حساب شما اختصاص داده نشده است.</p>{% endfor %}{% endblock %}

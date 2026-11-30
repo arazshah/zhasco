@@ -1,0 +1,3 @@
+{% extends 'portal/layout.html' %}
+{% block title %}ورود کارفرمایان{% endblock %}
+{% block portal %}<div class="portal-card portal-login"><h1>ورود کارفرمایان</h1><form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button class="btn">ورود</button></form></div>{% endblock %}
