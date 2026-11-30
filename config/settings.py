@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "django.contrib.sitemaps",
     "core",
     "projects",
+    "portal",
     "news",
     "regulations",
     "careers",
@@ -188,6 +189,10 @@ UNFOLD = {
                     {"title": "اخبار و مقالات", "icon": "newspaper", "link": reverse_lazy("admin:news_post_changelist")},
                     {"title": "بخشنامه‌ها و آیین‌نامه‌ها", "icon": "description", "link": reverse_lazy("admin:regulations_regulation_changelist")},
                     {"title": "کارفرمایان", "icon": "business", "link": reverse_lazy("admin:core_client_changelist")},
+                    {"title": "نمایندگان پروژه", "icon": "group", "link": reverse_lazy("admin:portal_membership_changelist")},
+                    {"title": "پرونده اسناد", "icon": "folder", "link": reverse_lazy("admin:portal_document_changelist")},
+                    {"title": "نسخه‌های اسناد", "icon": "description", "link": reverse_lazy("admin:portal_revision_changelist")},
+                    {"title": "سوابق دسترسی", "icon": "history", "link": reverse_lazy("admin:portal_accesslog_changelist")},
                 ],
             },
             {
