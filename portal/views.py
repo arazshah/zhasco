@@ -11,11 +11,14 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from core.jalali import DIGITS, parse_date
 from projects.models import Project
-from .models import AccessLog, Attachment, Document, Revision
+from .models import AccessLog, Attachment, Document, EmployerAccount, Revision
 
 
 def projects_for(user):
-    return Project.objects.filter(status='ongoing', portal_memberships__user=user, portal_memberships__active=True)
+    return Project.objects.filter(
+        status='ongoing',
+        employer_id__in=EmployerAccount.objects.filter(user=user, user__is_active=True).values('client_id'),
+    ).select_related('employer')
 
 
 def revisions_for(user):

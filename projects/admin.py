@@ -8,11 +8,18 @@ from unfold.decorators import action, display
 
 from projects.models import Project, ProjectImage, ServiceArea
 from core.jalali import JalaliDateTextField
-from portal.admin import DocumentInline, MembershipInline
+from portal.admin import DocumentInline
 
 
 class ProjectForm(forms.ModelForm):
     contract_date = JalaliDateTextField(label="تاریخ قرارداد (شمسی)", required=False, max_length=10)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "employer" in self.fields:
+            self.fields["employer"].required = True
+            if self.instance.client and not self.instance.employer_id:
+                self.fields["employer"].help_text = f"نام ثبت‌شده قبلی: {self.instance.client}"
 
     class Meta:
         model = Project
@@ -43,15 +50,17 @@ class ProjectAdmin(ModelAdmin):
     form = ProjectForm
     list_display = ["short_title", "province", "service", "client_short", "status_badge", "end_label", "is_featured", "is_published"]
     list_editable = ["is_featured", "is_published"]
-    list_filter = [("province", RelatedDropdownFilter), ("service", RelatedDropdownFilter),
+    list_filter = [("employer", RelatedDropdownFilter), ("province", RelatedDropdownFilter), ("service", RelatedDropdownFilter),
                    ("status", ChoicesDropdownFilter), "is_published", "is_featured"]
     list_filter_submit = True
-    search_fields = ["title", "client", "county", "contract_number"]
+    search_fields = ["title", "employer__name", "client", "county", "contract_number"]
+    autocomplete_fields = ["employer"]
+    list_select_related = ["employer", "province", "service"]
     list_per_page = 30
-    inlines = [ProjectImageInline, MembershipInline, DocumentInline]
+    inlines = [ProjectImageInline, DocumentInline]
     actions = ["publish", "unpublish"]
     fieldsets = [
-        ("مشخصات اصلی", {"fields": ["title", "province", "county", "service", "client"]}),
+        ("مشخصات اصلی", {"fields": ["title", "province", "county", "service", "employer"]}),
         ("وضعیت و زمان‌بندی", {"fields": ["status", ("end_year", "end_month"), "scale"]}),
         ("قرارداد", {"fields": [("contract_number", "contract_date"), "show_contract_number"]}),
         ("توضیحات و تصویر", {"fields": ["description", "cover"]}),
@@ -64,7 +73,7 @@ class ProjectAdmin(ModelAdmin):
 
     @display(description="کارفرما")
     def client_short(self, obj):
-        return obj.client[:40]
+        return obj.employer_name[:40]
 
     @display(description="وضعیت", label={"تکمیل‌شده": "success", "در حال اجرا": "warning"})
     def status_badge(self, obj):

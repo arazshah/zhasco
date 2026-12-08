@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
@@ -96,15 +97,34 @@ class CertificateAdmin(ModelAdmin):
     list_editable = ["is_published", "order"]
 
 
+class ClientForm(forms.ModelForm):
+    class Meta:
+        model = Client
+        fields = "__all__"
+
+    def clean_name(self):
+        name = " ".join(self.cleaned_data["name"].split())
+        if Client.objects.filter(name__iexact=name).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("کارفرمایی با این نام ثبت شده است.")
+        return name
+
+
 @admin.register(Client)
 class ClientAdmin(ModelAdmin):
+    form = ClientForm
     list_display = ["name", "is_published", "order", "portal_accounts"]
     list_editable = ["is_published", "order"]
     search_fields = ["name"]
 
+    def get_list_display(self, request):
+        fields = super().get_list_display(request)
+        return fields if request.user.is_superuser else fields[:-1]
+
     @admin.display(description='حساب کارفرما')
     def portal_accounts(self, obj):
-        return format_html('<a target="_top" href="{}?client={}&amp;tab=accounts">مدیریت پرتال کارفرما</a>', reverse('admin:portal_workspace'), obj.pk)
+        if obj.portal_accounts.exists():
+            return format_html('<a href="{}?client__id__exact={}">حساب کارفرما</a>', reverse('admin:portal_employeraccount_changelist'), obj.pk)
+        return format_html('<a href="{}?client={}">تعریف حساب کارفرما</a>', reverse('admin:portal_employeraccount_add'), obj.pk)
 
 
 @admin.register(ValueItem)
@@ -148,7 +168,6 @@ class ContactMessageAdmin(ModelAdmin):
 
 
 # --- company mailbox ------------------------------------------------------
-from django import forms  # noqa: E402
 from django.conf import settings  # noqa: E402
 from django.contrib import messages  # noqa: E402
 from django.core.exceptions import PermissionDenied  # noqa: E402

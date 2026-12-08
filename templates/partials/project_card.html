@@ -7,7 +7,7 @@
   <strong class="pcard-title">{{ p.title }}</strong>
   <span class="pcard-meta">
     <span>{{ p.province.name }}{% if p.county %} · {{ p.county }}{% endif %}</span>
-    <span>{{ p.client|truncatechars:48 }}</span>
+    <span>{{ p.employer_name|truncatechars:48 }}</span>
     {% if p.end_label %}<span>{{ p.end_label|fa }}</span>{% endif %}
   </span>
 </a>
