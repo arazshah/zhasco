@@ -62,6 +62,20 @@ class PortalTests(TestCase):
         self.client.force_login(self.other)
         self.assertNotContains(self.client.get(reverse('portal:index')), self.first.title)
 
+    def test_login_page_and_authentication(self):
+        index_url = reverse('portal:index')
+        login_url = reverse('portal:login')
+        response = self.client.get(index_url, follow=True)
+        self.assertContains(response, 'ورود کارفرمایان')
+        self.assertEqual(response.redirect_chain, [(f'{login_url}?next={index_url}', 302)])
+        credentials = {'username': self.customer.username, 'next': index_url}
+        response = self.client.post(login_url, {**credentials, 'password': 'wrong-password'})
+        self.assertContains(response, 'ورود کارفرمایان')
+        self.assertTrue(response.context['form'].non_field_errors())
+        response = self.client.post(login_url, {**credentials, 'password': 'customer-password'}, follow=True)
+        self.assertEqual(response.redirect_chain, [(index_url, 302)])
+        self.assertContains(response, self.first.title)
+
     def test_ownership_and_project_lifecycle(self):
         self.client.force_login(self.customer)
         Membership.objects.create(user=self.customer, project=self.second)
