@@ -2,6 +2,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.views import LoginView
 from django.db.models import Max, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
@@ -12,6 +13,16 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 from core.jalali import DIGITS, parse_date
 from projects.models import Project
 from .models import AccessLog, Attachment, Document, EmployerAccount, Revision
+
+
+class PortalLoginView(LoginView):
+    template_name = 'portal/login.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # The shared layout uses the site's settings from the context processor.
+        context.pop('site', None)
+        return context
 
 
 def projects_for(user):

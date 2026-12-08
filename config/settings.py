@@ -188,6 +188,7 @@ UNFOLD = {
             },
             {
                 "title": "پروژه‌ها و کارفرمایان",
+                "collapsible": True,
                 "separator": True,
                 "items": [
                     {"title": "تعریف کارفرما", "icon": "business", "link": reverse_lazy("admin:core_client_changelist")},
@@ -197,6 +198,7 @@ UNFOLD = {
             },
             {
                 "title": "اسناد پروژه",
+                "collapsible": True,
                 "separator": True,
                 "items": [
                     {"title": "همه پرونده‌ها", "icon": "folder", "link": reverse_lazy("admin:portal_document_changelist")},
@@ -210,6 +212,7 @@ UNFOLD = {
             },
             {
                 "title": "محتوای عمومی سایت",
+                "collapsible": True,
                 "separator": True,
                 "items": [
                     {"title": "اخبار و مقالات", "icon": "newspaper", "link": reverse_lazy("admin:news_post_changelist")},
@@ -220,6 +223,7 @@ UNFOLD = {
             },
             {
                 "title": "معرفی شرکت",
+                "collapsible": True,
                 "separator": True,
                 "items": [
                     {"title": "اعضای تیم", "icon": "groups", "link": reverse_lazy("admin:core_teammember_changelist")},
@@ -232,6 +236,7 @@ UNFOLD = {
             },
             {
                 "title": "ارتباطات",
+                "collapsible": True,
                 "separator": True,
                 "items": [
                     {"title": "صندوق ایمیل", "icon": "inbox", "link": reverse_lazy("admin:core_mailmessage_changelist"),
@@ -244,6 +249,7 @@ UNFOLD = {
             },
             {
                 "title": "استخدام",
+                "collapsible": True,
                 "separator": True,
                 "items": [
                     {"title": "آگهی‌های شغلی", "icon": "work", "link": reverse_lazy("admin:careers_jobposting_changelist")},
@@ -253,6 +259,7 @@ UNFOLD = {
             },
             {
                 "title": "تنظیمات سایت",
+                "collapsible": True,
                 "separator": True,
                 "items": [
                     {"title": "تنظیمات سایت", "icon": "settings", "link": reverse_lazy("admin:core_sitesettings_changelist")},
@@ -261,6 +268,7 @@ UNFOLD = {
             },
             {
                 "title": "کاربران و دسترسی‌ها",
+                "collapsible": True,
                 "separator": True,
                 "items": [
                     {"title": "کاربران", "icon": "person", "link": reverse_lazy("admin:auth_user_changelist")},
