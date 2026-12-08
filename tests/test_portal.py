@@ -25,8 +25,14 @@ class PortalTests(TestCase):
         cls.customer = users.create_user('customer', password='customer-password')
         cls.other = users.create_user('other', password='other-password')
         cls.admin = users.create_superuser('portal-admin', '', 'admin-password')
-        cls.membership = Membership.objects.create(user=cls.customer, project=cls.first)
-        Membership.objects.create(user=cls.other, project=cls.second)
+        cls.owner = Client.objects.create(name='کارفرمای اول آزمایشی')
+        cls.other_owner = Client.objects.create(name='کارفرمای دوم آزمایشی')
+        EmployerAccount.objects.create(user=cls.customer, client=cls.owner)
+        EmployerAccount.objects.create(user=cls.other, client=cls.other_owner)
+        cls.first.employer = cls.owner
+        cls.first.save(update_fields=['employer'])
+        cls.second.employer = cls.other_owner
+        cls.second.save(update_fields=['employer'])
         cls.document = Document.objects.create(project=cls.first, category='letter', title='نامه')
         cls.revision = Revision.objects.create(document=cls.document, title='نامه آزمون', number='۱۲۳', version=1, date=date(2026, 11, 30), published=True, published_at=timezone.now())
         cls.draft = Revision.objects.create(document=cls.document, title='نسخه جدید', version=2, date=date(2026, 11, 30))
@@ -56,15 +62,16 @@ class PortalTests(TestCase):
         self.client.force_login(self.other)
         self.assertNotContains(self.client.get(reverse('portal:index')), self.first.title)
 
-    def test_membership_and_project_lifecycle(self):
+    def test_ownership_and_project_lifecycle(self):
         self.client.force_login(self.customer)
         Membership.objects.create(user=self.customer, project=self.second)
-        self.membership.active = False
-        self.membership.save()
+        self.assertNotContains(self.client.get(reverse('portal:index')), self.second.title)
+        self.first.employer = self.other_owner
+        self.first.save(update_fields=['employer'])
         self.assertNotContains(self.client.get(reverse('portal:index')), self.first.title)
-        self.assertContains(self.client.get(reverse('portal:index')), self.second.title)
-        self.membership.active = True
-        self.membership.save()
+        self.assertEqual(self.client.get(reverse('portal:attachment', args=[self.file.pk])).status_code, 404)
+        self.client.force_login(self.other)
+        self.assertContains(self.client.get(reverse('portal:index')), self.first.title)
         self.first.status = 'completed'
         self.first.save()
         self.assertNotContains(self.client.get(reverse('portal:index')), self.first.title)
@@ -104,37 +111,35 @@ class PortalTests(TestCase):
         self.assertContains(self.client.get(reverse('admin:auth_user_add')), 'name="password1"')
         response = self.client.post(add_url, {
             'client': employer.pk, 'username': 'employer-new', 'password': 'Employer-strong-77!',
-            'active': 'on', 'projects': [self.first.pk], '_save': '1',
+            'active': 'on', '_save': '1',
         })
         self.assertEqual(response.status_code, 302)
         account = EmployerAccount.objects.get(client=employer)
         self.assertTrue(account.user.check_password('Employer-strong-77!'))
         self.assertFalse(account.user.is_staff)
         self.assertFalse(account.user.is_superuser)
+        self.first.employer = employer
+        self.first.save(update_fields=['employer'])
         self.client.force_login(account.user)
         self.assertContains(self.client.get(reverse('portal:index')), self.first.title)
         self.assertNotContains(self.client.get(reverse('portal:index')), self.second.title)
         self.client.force_login(self.admin)
         response = self.client.post(reverse('admin:portal_employeraccount_change', args=[account.pk]), {
-            'username': 'employer-new', 'password': '', 'active': 'on', 'projects': [self.second.pk], '_save': '1',
+            'username': 'employer-new', 'password': '', 'active': 'on', '_save': '1',
         })
         self.assertEqual(response.status_code, 302)
         account.user.refresh_from_db()
         self.assertTrue(account.user.check_password('Employer-strong-77!'))
-        self.assertFalse(Membership.objects.get(user=account.user, project=self.first).active)
-        self.assertTrue(Membership.objects.get(user=account.user, project=self.second).active)
 
-    def test_workspace_tabs(self):
-        employer = Client.objects.create(name=self.first.client)
+    def test_project_owner_admin_field(self):
         self.client.force_login(self.admin)
-        url = reverse('admin:portal_workspace')
-        for tab in ['employer', 'accounts', 'projects', 'members', 'documents', 'revisions', 'logs']:
-            with self.subTest(tab=tab):
-                response = self.client.get(url, {'client': employer.pk, 'project': self.first.pk, 'tab': tab})
-                self.assertEqual(response.status_code, 200)
-                self.assertEqual(response.context['selected_project'], self.first)
-                self.assertContains(response, 'name="portal_editor"')
-                self.assertTrue(response.context['frame_url'])
-                self.assertEqual(self.client.get(response.context['frame_url']).status_code, 200)
-        self.client.force_login(self.customer)
-        self.assertEqual(self.client.get(url).status_code, 302)
+        response = self.client.get(reverse('admin:projects_project_change', args=[self.first.pk]))
+        self.assertContains(response, 'name="employer"')
+        self.assertNotContains(response, 'name="client"')
+
+    def test_duplicate_employer_is_rejected(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse('admin:core_client_add'), {
+            'name': 'کارفرمای  اول آزمایشی', 'order': 0, '_save': '1',
+        })
+        self.assertFormError(response.context['adminform'].form, 'name', 'کارفرمایی با این نام ثبت شده است.')

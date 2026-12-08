@@ -10,7 +10,7 @@ from projects.models import Project, ServiceArea
 
 
 def published():
-    return Project.objects.filter(is_published=True).select_related("province", "service")
+    return Project.objects.filter(is_published=True).select_related("province", "service", "employer")
 
 
 def project_list(request):
@@ -26,7 +26,7 @@ def project_list(request):
     if status in ("completed", "ongoing"):
         qs = qs.filter(status=status)
     if q:
-        qs = qs.filter(Q(title__icontains=q) | Q(client__icontains=q) | Q(county__icontains=q))
+        qs = qs.filter(Q(title__icontains=q) | Q(employer__name__icontains=q) | Q(client__icontains=q) | Q(county__icontains=q))
     page = Paginator(qs, 18).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
@@ -75,7 +75,7 @@ def province_api(request, slug):
         raise Http404
     qs = published().filter(province=province)
     items = [{
-        "id": p.pk, "title": p.title, "client": p.client, "service": p.service.title,
+        "id": p.pk, "title": p.title, "client": p.employer_name, "service": p.service.title,
         "service_slug": p.service.slug, "status": p.status, "end": fa(p.end_label), "url": p.get_absolute_url(),
     } for p in qs]
     resp = JsonResponse({

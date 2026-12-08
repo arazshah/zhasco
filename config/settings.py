@@ -181,23 +181,45 @@ UNFOLD = {
         "show_all_applications": False,
         "navigation": [
             {
-                "title": "محتوای سایت",
-                "separator": True,
+                "title": "نمای کلی",
                 "items": [
-                    {"title": "پروژه‌ها", "icon": "engineering", "link": reverse_lazy("admin:projects_project_changelist")},
-                    {"title": "حوزه‌های خدمات", "icon": "construction", "link": reverse_lazy("admin:projects_servicearea_changelist")},
-                    {"title": "اخبار و مقالات", "icon": "newspaper", "link": reverse_lazy("admin:news_post_changelist")},
-                    {"title": "بخشنامه‌ها و آیین‌نامه‌ها", "icon": "description", "link": reverse_lazy("admin:regulations_regulation_changelist")},
-                    {"title": "کارفرمایان", "icon": "business", "link": reverse_lazy("admin:core_client_changelist"), "permission": lambda request: not request.user.is_superuser},
-                    {"title": "مدیریت پرتال کارفرمایان", "icon": "manage_accounts", "link": reverse_lazy("admin:portal_workspace"), "permission": lambda request: request.user.is_superuser},
-                    {"title": "نمایندگان پروژه", "icon": "group", "link": reverse_lazy("admin:portal_membership_changelist"), "permission": lambda request: not request.user.is_superuser},
-                    {"title": "پرونده اسناد", "icon": "folder", "link": reverse_lazy("admin:portal_document_changelist"), "permission": lambda request: not request.user.is_superuser},
-                    {"title": "نسخه‌های اسناد", "icon": "description", "link": reverse_lazy("admin:portal_revision_changelist"), "permission": lambda request: not request.user.is_superuser},
-                    {"title": "سوابق دسترسی", "icon": "history", "link": reverse_lazy("admin:portal_accesslog_changelist"), "permission": lambda request: not request.user.is_superuser},
+                    {"title": "داشبورد", "icon": "dashboard", "link": reverse_lazy("admin:index")},
                 ],
             },
             {
-                "title": "شرکت",
+                "title": "پروژه‌ها و کارفرمایان",
+                "separator": True,
+                "items": [
+                    {"title": "تعریف کارفرما", "icon": "business", "link": reverse_lazy("admin:core_client_changelist")},
+                    {"title": "حساب‌های کارفرمایان", "icon": "manage_accounts", "link": reverse_lazy("admin:portal_employeraccount_changelist"), "permission": lambda request: request.user.is_superuser},
+                    {"title": "پروژه‌ها و مالکیت", "icon": "engineering", "link": reverse_lazy("admin:projects_project_changelist")},
+                ],
+            },
+            {
+                "title": "اسناد پروژه",
+                "separator": True,
+                "items": [
+                    {"title": "همه پرونده‌ها", "icon": "folder", "link": reverse_lazy("admin:portal_document_changelist")},
+                    {"title": "قرارداد و تضامین", "icon": "contract", "link": reverse_lazy("admin:portal_document_changelist", query={"category__exact": "contract"})},
+                    {"title": "مکاتبات", "icon": "mail", "link": reverse_lazy("admin:portal_document_changelist", query={"category__exact": "letter"})},
+                    {"title": "صورت‌وضعیت‌ها", "icon": "receipt_long", "link": reverse_lazy("admin:portal_document_changelist", query={"category__exact": "statement"})},
+                    {"title": "صورت‌جلسات و سایر مدارک", "icon": "folder_open", "link": reverse_lazy("admin:portal_document_changelist", query={"category__exact": "other"})},
+                    {"title": "نسخه‌ها و انتشار", "icon": "description", "link": reverse_lazy("admin:portal_revision_changelist")},
+                    {"title": "سوابق مشاهده و دانلود", "icon": "history", "link": reverse_lazy("admin:portal_accesslog_changelist")},
+                ],
+            },
+            {
+                "title": "محتوای عمومی سایت",
+                "separator": True,
+                "items": [
+                    {"title": "اخبار و مقالات", "icon": "newspaper", "link": reverse_lazy("admin:news_post_changelist")},
+                    {"title": "بخشنامه‌ها و آیین‌نامه‌ها", "icon": "description", "link": reverse_lazy("admin:regulations_regulation_changelist")},
+                    {"title": "حوزه‌های خدمات", "icon": "construction", "link": reverse_lazy("admin:projects_servicearea_changelist")},
+                    {"title": "منابع پژوهش و توسعه", "icon": "science", "link": reverse_lazy("admin:core_rndresource_changelist")},
+                ],
+            },
+            {
+                "title": "معرفی شرکت",
                 "separator": True,
                 "items": [
                     {"title": "اعضای تیم", "icon": "groups", "link": reverse_lazy("admin:core_teammember_changelist")},
@@ -206,7 +228,6 @@ UNFOLD = {
                     {"title": "دفاتر و شعب", "icon": "location_city", "link": reverse_lazy("admin:core_office_changelist")},
                     {"title": "سیاست‌ها و اهداف", "icon": "flag", "link": reverse_lazy("admin:core_valueitem_changelist")},
                     {"title": "تاریخچه", "icon": "timeline", "link": reverse_lazy("admin:core_timelineevent_changelist")},
-                    {"title": "منابع پژوهش و توسعه", "icon": "science", "link": reverse_lazy("admin:core_rndresource_changelist")},
                 ],
             },
             {
@@ -217,19 +238,31 @@ UNFOLD = {
                      "badge": "core.dashboard.unread_mail_badge"},
                     {"title": "پیام‌های فرم تماس", "icon": "mail", "link": reverse_lazy("admin:core_contactmessage_changelist"),
                      "badge": "core.dashboard.unread_messages_badge"},
+                    {"title": "تنظیمات ایمیل", "icon": "key", "link": reverse_lazy("admin:core_mailsettings_changelist"),
+                     "permission": lambda request: request.user.is_superuser},
+                ],
+            },
+            {
+                "title": "استخدام",
+                "separator": True,
+                "items": [
                     {"title": "آگهی‌های شغلی", "icon": "work", "link": reverse_lazy("admin:careers_jobposting_changelist")},
                     {"title": "رزومه‌های دریافتی", "icon": "description", "link": reverse_lazy("admin:careers_jobapplication_changelist"),
                      "badge": "core.dashboard.unread_applications_badge"},
                 ],
             },
             {
-                "title": "تنظیمات",
+                "title": "تنظیمات سایت",
                 "separator": True,
                 "items": [
                     {"title": "تنظیمات سایت", "icon": "settings", "link": reverse_lazy("admin:core_sitesettings_changelist")},
-                    {"title": "تنظیمات ایمیل", "icon": "key", "link": reverse_lazy("admin:core_mailsettings_changelist"),
-                     "permission": lambda request: request.user.is_superuser},
                     {"title": "استان‌ها و نقشه", "icon": "map", "link": reverse_lazy("admin:core_province_changelist")},
+                ],
+            },
+            {
+                "title": "کاربران و دسترسی‌ها",
+                "separator": True,
+                "items": [
                     {"title": "کاربران", "icon": "person", "link": reverse_lazy("admin:auth_user_changelist")},
                     {"title": "گروه‌ها", "icon": "lock", "link": reverse_lazy("admin:auth_group_changelist")},
                 ],

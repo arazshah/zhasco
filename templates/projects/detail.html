@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load zh %}
 {% block title %}{{ p.title|truncatechars:70 }} | {{ site.company_name }}{% endblock %}
-{% block description %}{{ p.title }} — {{ p.client }}، {{ p.province.name }}{% endblock %}
+{% block description %}{{ p.title }} — {{ p.employer_name }}، {{ p.province.name }}{% endblock %}
 {% block content %}
 <section class="page-head"><div class="wrap">
   <nav class="crumbs"><a href="/">خانه</a><span>/</span><a href="{% url 'projects:list' %}">پروژه‌ها</a><span>/</span><a href="{{ p.province.get_absolute_url }}">{{ p.province.name }}</a></nav>
@@ -17,7 +17,7 @@
   </div>
   <aside class="card"><h3>مشخصات پروژه</h3>
     <dl class="dl">
-      <dt>کارفرما</dt><dd>{{ p.client }}</dd>
+      <dt>کارفرما</dt><dd>{{ p.employer_name }}</dd>
       <dt>استان</dt><dd>{{ p.province.name }}</dd>
       {% if p.county %}<dt>شهرستان</dt><dd>{{ p.county }}</dd>{% endif %}
       <dt>وضعیت</dt><dd><span class="status status-{{ p.status }}">{{ p.get_status_display }}</span></dd>

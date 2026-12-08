@@ -115,12 +115,15 @@ class Command(BaseCommand):
             return
         provs = {p.name: p for p in Province.objects.all()}
         services = {s.slug: s for s in ServiceArea.objects.all()}
+        employers = {}
+        for name, pk in Client.objects.values_list("name", "pk"):
+            employers[name] = None if name in employers else pk
         rows = json.load(open(SEED / "data" / "projects.json", encoding="utf-8"))
         objs = []
         for r in rows:
             objs.append(Project(
                 title=r["title"], province=provs[r["province"]], county=r["county"], service=services[r["service"]],
-                client=r["client"], status=r["status"], contract_number=r["contract_number"],
+                client=r["client"], employer_id=employers.get(r["client"]), status=r["status"], contract_number=r["contract_number"],
                 contract_date=r["contract_date"], end_year=r["end_year"], end_month=r["end_month"],
                 scale=r["scale"], is_featured=any(h in r["title"] for h in FEATURED_SUBSTR)))
         Project.objects.bulk_create(objs)
