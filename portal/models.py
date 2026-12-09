@@ -54,15 +54,16 @@ class EmployerAccount(models.Model):
 
 
 class Document(models.Model):
-    CATEGORY = [('contract', 'قرارداد و تضامین'), ('letter', 'مکاتبات'), ('statement', 'صورت‌وضعیت‌ها'), ('other', 'صورت‌جلسات و سایر مدارک')]
+    NEW_CATEGORIES = [('contract', 'قرارداد'), ('guarantee', 'تضامین'), ('statement', 'صورت‌وضعیت‌ها'), ('minutes', 'صورت‌جلسات'), ('incoming', 'مکاتبات ورودی'), ('outgoing', 'مکاتبات خروجی')]
+    CATEGORY = [*NEW_CATEGORIES, ('letter', 'مکاتبات (آرشیو قبلی)'), ('other', 'صورت‌جلسات و سایر مدارک (آرشیو قبلی)'), ('legacy_contract', 'قرارداد و تضامین (آرشیو قبلی)')]
     project = models.ForeignKey('projects.Project', on_delete=models.PROTECT, related_name='portal_documents', verbose_name='پروژه')
     category = models.CharField('دسته', max_length=20, choices=CATEGORY)
     title = models.CharField('عنوان پرونده', max_length=250)
     related = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, verbose_name='پرونده مرتبط')
 
     class Meta:
-        verbose_name = 'پرونده سند'
-        verbose_name_plural = 'پرونده اسناد'
+        verbose_name = 'سند پرونده'
+        verbose_name_plural = 'اسناد پرونده'
 
     def clean(self):
         if self.related_id and (self.related_id == self.pk or self.related.project_id != self.project_id):
@@ -78,7 +79,7 @@ class Revision(models.Model):
     title = models.CharField('عنوان سند/موضوع', max_length=250)
     kind = models.CharField('نوع مدرک', max_length=120, blank=True)
     number = models.CharField('شماره سند', max_length=120, blank=True)
-    date = models.DateField('تاریخ سند')
+    date = models.DateField('تاریخ سند', null=True, blank=True)
     direction = models.CharField('جهت مکاتبه', max_length=10, choices=[('incoming', 'وارده'), ('outgoing', 'صادره')], blank=True)
     sender = models.CharField('فرستنده', max_length=200, blank=True)
     recipient = models.CharField('گیرنده', max_length=200, blank=True)
@@ -100,7 +101,7 @@ class Revision(models.Model):
         verbose_name_plural = 'نسخه‌های اسناد'
         constraints = [models.UniqueConstraint(fields=['document', 'version'], name='unique_document_version'), models.UniqueConstraint(fields=['document'], condition=models.Q(published=True), name='unique_published_revision')]
         permissions = [('publish_revision', 'انتشار نسخه سند برای کارفرما')]
-        ordering = ['-date', '-pk']
+        ordering = ['-pk']
 
     def save(self, *args, **kwargs):
         self.number = self.number.translate(DIGITS)

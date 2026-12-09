@@ -1,3 +1,12 @@
 {% extends 'portal/layout.html' %}
 {% block title %}ورود کارفرمایان{% endblock %}
-{% block portal %}<div class="portal-card portal-login"><h1>ورود کارفرمایان</h1><form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button class="btn">ورود</button></form></div>{% endblock %}
+{% block portal %}
+<div class="portal-login-layout"><div class="portal-login-intro"><span class="portal-project-icon" aria-hidden="true">▤</span><h1>اسناد پروژه‌ها،<br>در دسترس شما</h1><p>قراردادها، تضامین، صورت‌وضعیت‌ها و مکاتبات پروژه‌های خود را در یک جا مشاهده و دریافت کنید.</p><div class="portal-login-note">برای ورود، از نام کاربری و رمزی که مسئول پروژه در اختیار شما قرار داده استفاده کنید.</div></div>
+<section class="portal-login"><h2>ورود کارفرمایان</h2><p class="portal-muted">به پنل اسناد پروژه خوش آمدید.</p>
+<form method="post">{% csrf_token %}
+{% if form.errors %}<div class="portal-error" role="alert">ورود انجام نشد. نام کاربری و رمز عبور را بررسی کنید.</div>{% endif %}
+<div class="portal-login-field"><label for="id_username">نام کاربری</label><input id="id_username" name="username" type="text" autocomplete="username" value="{{ form.username.value|default:'' }}" maxlength="150" required autofocus dir="auto"></div>
+<div class="portal-login-field"><label for="id_password">رمز عبور</label><input id="id_password" name="password" type="password" autocomplete="current-password" required></div>
+<input type="hidden" name="next" value="{{ next }}"><button class="portal-button" type="submit">ورود به پنل</button>
+</form><p class="portal-login-help">نام کاربری یا رمز خود را ندارید؟ با مسئول پروژه تماس بگیرید.</p></section></div>
+{% endblock %}

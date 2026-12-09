@@ -1,0 +1,23 @@
+{% extends 'admin/base_site.html' %}{% load static %}
+{% block extrahead %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/document-upload.css' %}"><script src="{% static 'js/document-upload.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="document-workspace">
+  <a href="{% url 'admin:portal_document_changelist' %}">بازگشت به اسناد پرونده</a>
+  <h1>ثبت سند برای کارفرما</h1>
+  <p>کارفرما و پروژه را انتخاب کنید و فایل را قرار دهید. سند پس از ثبت در پنل کارفرما نمایش داده می‌شود.</p>
+  <form method="post" enctype="multipart/form-data" id="document-upload" data-projects-url="{% url 'admin:portal_document_project_options' %}">
+    {% csrf_token %}
+    {% if form.errors %}<div class="document-errors" role="alert">ثبت انجام نشد. موارد مشخص‌شده را اصلاح کنید.{{ form.non_field_errors }}</div>{% endif %}
+    <div class="document-fields">
+      {% for field in form %}<div class="document-field document-field-{{ field.name }}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span>(اختیاری)</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<p id="{{ field.id_for_label }}_helptext">{{ field.help_text }}</p>{% endif %}
+        {{ field.errors }}
+      </div>{% endfor %}
+    </div>
+    <p id="project-status" role="status" aria-live="polite"></p>
+    <div class="document-submit"><button type="submit">ثبت و نمایش به کارفرما</button><a href="{% url 'admin:portal_document_changelist' %}">انصراف</a></div>
+  </form>
+</div>
+{% endblock %}

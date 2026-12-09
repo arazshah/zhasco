@@ -1,3 +1,18 @@
 {% extends 'portal/layout.html' %}{% load zh %}
 {% block title %}اسناد پروژه{% endblock %}
-{% block portal %}<h1>{{ project.title }}</h1><div class="portal-grid">{% for key,label in categories %}<a class="portal-card" href="?category={{ key }}">{{ label }}</a>{% endfor %}</div><form class="portal-card" method="get"><div class="portal-grid"><label>جست‌وجو<input name="q" value="{{ request.GET.q }}" placeholder="عنوان، شماره یا موضوع"></label><label>دسته<select name="category"><option value="">همه</option>{% for key,label in categories %}<option value="{{ key }}" {% if request.GET.category == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><label>از تاریخ<input name="from" value="{{ request.GET.from }}" placeholder="۱۴۰۵/۰۱/۰۱"></label><label>تا تاریخ<input name="to" value="{{ request.GET.to }}" placeholder="۱۴۰۵/۱۲/۲۹"></label><label>وضعیت<input name="state" value="{{ request.GET.state }}"></label></div><button class="btn">جست‌وجو</button> <a href="{% url 'portal:project' project.pk %}">پاک کردن فیلتر</a><p>{{ error }}</p></form>{% for revision in revisions %}<article class="portal-card"><a href="{% url 'portal:detail' revision.pk %}"><h2>{{ revision.title }}</h2></a><p>{{ revision.document.get_category_display }} · {{ revision.number|fa }} · {{ revision.date|jdate }} · نسخه {{ revision.version|fa }}</p></article>{% empty %}<p>سندی یافت نشد.</p>{% endfor %}{% endblock %}
+{% block portal %}
+<a class="portal-back" href="{% url 'portal:index' %}">بازگشت به پروژه‌های من</a>
+<div class="portal-heading"><div><p class="portal-kicker">اسناد پروژه</p><h1>{{ project.title }}</h1><p class="portal-muted">{{ project.employer_name }}</p></div></div>
+<form class="portal-filters" method="get" role="search" aria-label="جست‌وجوی اسناد">
+  <div><label for="document-query">جست‌وجو در اسناد</label><input id="document-query" name="q" value="{{ request.GET.q }}" placeholder="نام سند یا بخشی از توضیح را بنویسید"></div>
+  <div><label for="document-category">دسته سند</label><select id="document-category" name="category"><option value="">همه دسته‌ها</option>{% for key,label in categories %}<option value="{{ key }}" {% if request.GET.category == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <button class="portal-button" type="submit">جست‌وجو</button>
+  {% if request.GET.q or request.GET.category %}<a class="portal-reset" href="{% url 'portal:project' project.pk %}">پاک کردن فیلتر</a>{% endif %}
+</form>
+<div class="portal-results-heading"><h2>اسناد در دسترس</h2><span class="portal-muted">{{ revisions|length|fa }} سند</span></div>
+<div class="portal-documents">
+{% for revision in revisions %}<article class="portal-document">
+  <div class="portal-document-copy"><span class="portal-category">{{ revision.document.get_category_display }}</span><h3><a href="{% url 'portal:detail' revision.pk %}">{{ revision.title }}</a></h3>{% if revision.notes %}<p>{{ revision.notes|linebreaksbr }}</p>{% endif %}</div>
+  <div class="portal-files">{% for file in revision.attachments.all %}<div class="portal-file"><span class="portal-filename">{{ file.title }}</span><div class="portal-file-actions"><a class="portal-outline" href="{% url 'portal:attachment' file.pk %}" target="_blank" rel="noopener" aria-label="مشاهده {{ file.title }} (در پنجره جدید)">مشاهده</a><a class="portal-button" href="{% url 'portal:attachment' file.pk %}?download=1" aria-label="دانلود {{ file.title }}">دانلود فایل <span aria-hidden="true">↓</span></a></div></div>{% empty %}<p class="portal-muted">فایلی برای این سند در دسترس نیست.</p>{% endfor %}</div>
+</article>{% empty %}<div class="portal-empty">{% if request.GET.q or request.GET.category %}<h3>سندی با این جست‌وجو پیدا نشد</h3><p>عبارت دیگری را امتحان کنید یا فیلترها را پاک کنید.</p>{% else %}<h3>هنوز سندی برای این پروژه ثبت نشده است</h3><p>اسناد پس از ثبت توسط مسئول پروژه در این بخش قرار می‌گیرند.</p>{% endif %}</div>{% endfor %}
+</div>{% endblock %}

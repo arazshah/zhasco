@@ -1,0 +1,7 @@
+<div class="document-file-picker">
+  <label for="{{ widget.attrs.id }}">
+    <input type="text" aria-label="فایل انتخاب‌شده" value="انتخاب فایل برای بارگذاری" disabled>
+    <span class="document-file-native"><input type="{{ widget.type }}" name="{{ widget.name }}" {% include 'django/forms/widgets/attrs.html' %}></span>
+  </label>
+  <span aria-hidden="true">↑</span>
+</div>

@@ -201,13 +201,7 @@ UNFOLD = {
                 "collapsible": True,
                 "separator": True,
                 "items": [
-                    {"title": "همه پرونده‌ها", "icon": "folder", "link": reverse_lazy("admin:portal_document_changelist")},
-                    {"title": "قرارداد و تضامین", "icon": "contract", "link": reverse_lazy("admin:portal_document_changelist", query={"category__exact": "contract"})},
-                    {"title": "مکاتبات", "icon": "mail", "link": reverse_lazy("admin:portal_document_changelist", query={"category__exact": "letter"})},
-                    {"title": "صورت‌وضعیت‌ها", "icon": "receipt_long", "link": reverse_lazy("admin:portal_document_changelist", query={"category__exact": "statement"})},
-                    {"title": "صورت‌جلسات و سایر مدارک", "icon": "folder_open", "link": reverse_lazy("admin:portal_document_changelist", query={"category__exact": "other"})},
-                    {"title": "نسخه‌ها و انتشار", "icon": "description", "link": reverse_lazy("admin:portal_revision_changelist")},
-                    {"title": "سوابق مشاهده و دانلود", "icon": "history", "link": reverse_lazy("admin:portal_accesslog_changelist")},
+                    {"title": "اسناد پرونده", "icon": "folder", "link": reverse_lazy("admin:portal_document_changelist")},
                 ],
             },
             {

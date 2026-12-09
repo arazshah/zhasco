@@ -5,7 +5,11 @@ from django.contrib import admin, messages
 from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db import transaction
-from django.urls import reverse
+from django.urls import path, reverse
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import JsonResponse
+from django.shortcuts import redirect
+from django.template.response import TemplateResponse
 from django.utils import timezone
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin, TabularInline
@@ -13,6 +17,8 @@ from unfold.widgets import UnfoldAdminTextInputWidget, UnfoldAdminPasswordWidget
 
 from core.jalali import JalaliAdminMixin
 from core.templatetags.zh import jdate
+from .forms import DocumentUploadForm, eligible_projects
+from .services import can_upload, publish_document
 from .models import AccessLog, Attachment, Document, EmployerAccount, Revision, validate_file
 
 
@@ -104,31 +110,50 @@ class EmployerAccountAdmin(ModelAdmin):
         obj.user = user
         super().save_model(request, obj, form, change)
 
-class DocumentInline(TabularInline):
-    model = Document
-    fields = ['category', 'title', 'related']
-    extra = 0
-    show_change_link = True
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-
 @admin.register(Document)
 class DocumentAdmin(ModelAdmin):
-    list_display = ['title', 'project', 'category', 'versions']
-    list_filter = ['category', 'project']
-    search_fields = ['title', 'project__title']
-
-    @admin.display(description='نسخه‌ها')
-    def versions(self, obj):
-        return format_html('<a href="{}?document__id__exact={}">مشاهده نسخه‌ها</a> · <a href="{}?document={}">ثبت نسخه</a>', reverse('admin:portal_revision_changelist'), obj.pk, reverse('admin:portal_revision_add'), obj.pk)
+    list_display = ['title', 'project', 'category']
+    list_filter = ['category', 'project__employer']
+    search_fields = ['title', 'project__title', 'project__employer__name', 'revisions__notes']
+    list_select_related = ['project', 'project__employer']
+    fields = ['project', 'category', 'title']
 
     def get_readonly_fields(self, request, obj=None):
-        return ['project', 'category', 'title', 'related'] if obj and obj.revisions.exists() else []
+        if obj and obj.revisions.exists():
+            fields = ['project', 'title']
+            if not request.user.has_perm('portal.publish_revision'):
+                fields.append('category')
+            return fields
+        return []
+
+    def has_add_permission(self, request):
+        return can_upload(request.user)
+
+    def get_urls(self):
+        return [path('project-options/', self.admin_site.admin_view(self.project_options), name='portal_document_project_options'), *super().get_urls()]
+
+    def project_options(self, request):
+        if not can_upload(request.user):
+            raise PermissionDenied
+        return JsonResponse({'projects': list(eligible_projects(request.GET.get('employer')).values('id', 'title'))})
+
+    def add_view(self, request, form_url='', extra_context=None):
+        if not can_upload(request.user):
+            raise PermissionDenied
+        form = DocumentUploadForm(request.POST if request.method == 'POST' else None, request.FILES if request.method == 'POST' else None)
+        if request.method == 'POST' and form.is_valid():
+            try:
+                publish_document(user=request.user, **form.cleaned_data)
+            except ValidationError as exc:
+                form.add_error(None, exc)
+            except OSError:
+                form.add_error('upload', 'ذخیره فایل انجام نشد. دوباره تلاش کنید.')
+            else:
+                self.message_user(request, 'سند ثبت شد و در پنل کارفرما قابل مشاهده است.', messages.SUCCESS)
+                return redirect('admin:portal_document_changelist')
+        context = {**self.admin_site.each_context(request), 'title': 'ثبت سند', 'opts': self.model._meta,
+                   'form': form, 'media': self.media, **(extra_context or {})}
+        return TemplateResponse(request, 'admin/portal/document/upload.html', context)
 
 
 class AttachmentForm(forms.ModelForm):
@@ -194,6 +219,9 @@ class DueFilter(admin.SimpleListFilter):
 
 @admin.register(Revision)
 class RevisionAdmin(JalaliAdminMixin, ModelAdmin):
+    def has_module_permission(self, request):
+        return False
+
     inlines = [AttachmentInline]
     list_display = ['title', 'document', 'version', 'jalali_date', 'published']
     list_filter = ['document__category', 'document__project', 'published', DueFilter]
@@ -252,6 +280,9 @@ class RevisionAdmin(JalaliAdminMixin, ModelAdmin):
 
 @admin.register(AccessLog)
 class AccessLogAdmin(ModelAdmin):
+    def has_module_permission(self, request):
+        return False
+
     list_display = ['user', 'attachment', 'action', 'jalali_time']
     search_fields = ['user__username', 'attachment__title']
     list_filter = ['attachment__revision__document__project']
