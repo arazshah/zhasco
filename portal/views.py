@@ -3,14 +3,14 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import LoginView
-from django.db.models import Max, Q
+from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
-from core.jalali import DIGITS, parse_date
+from core.jalali import DIGITS
 from projects.models import Project
 from .models import AccessLog, Attachment, Document, EmployerAccount, Revision
 
@@ -40,7 +40,7 @@ def revisions_for(user):
 @login_required(login_url='portal:login')
 @require_safe
 def index(request):
-    projects = projects_for(request.user).annotate(latest=Max('portal_documents__revisions__published_at', filter=Q(portal_documents__revisions__published=True)))
+    projects = projects_for(request.user).annotate(document_count=Count('portal_documents__revisions', filter=Q(portal_documents__revisions__published=True)))
     return render(request, 'portal/index.html', {'projects': projects})
 
 
@@ -49,25 +49,19 @@ def index(request):
 @require_safe
 def project(request, pk):
     item = get_object_or_404(projects_for(request.user), pk=pk)
-    revisions = revisions_for(request.user).filter(document__project=item).select_related('document')
+    revisions = revisions_for(request.user).filter(document__project=item).select_related('document').prefetch_related('attachments')
     query = request.GET.get('q', '').strip()
     category = request.GET.get('category', '')
-    state = request.GET.get('state', '')
     if query:
         revisions = revisions.filter(Q(title__icontains=query) | Q(number__icontains=query.translate(DIGITS)) | Q(sender__icontains=query) | Q(recipient__icontains=query) | Q(reference__icontains=query.translate(DIGITS)) | Q(notes__icontains=query))
     if category:
         revisions = revisions.filter(document__category=category)
-    if state:
-        revisions = revisions.filter(state__icontains=state)
-    error = ''
-    for key, lookup in [('from', 'date__gte'), ('to', 'date__lte')]:
-        if request.GET.get(key):
-            try:
-                revisions = revisions.filter(**{lookup: parse_date(request.GET[key])})
-            except ValueError:
-                error = 'تاریخ شمسی نامعتبر است.'
-                revisions = revisions.none()
-    return render(request, 'portal/project.html', {'project': item, 'revisions': revisions, 'categories': Document.CATEGORY, 'error': error})
+    categories = list(Document.NEW_CATEGORIES)
+    legacy = dict(Document.CATEGORY)
+    for key in ['legacy_contract', 'letter', 'other']:
+        if item.portal_documents.filter(category=key, revisions__published=True).exists():
+            categories.append((key, legacy[key]))
+    return render(request, 'portal/project.html', {'project': item, 'revisions': revisions, 'categories': categories})
 
 
 @never_cache

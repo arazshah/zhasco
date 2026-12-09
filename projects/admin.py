@@ -8,7 +8,6 @@ from unfold.decorators import action, display
 
 from projects.models import Project, ProjectImage, ServiceArea
 from core.jalali import JalaliDateTextField
-from portal.admin import DocumentInline
 
 
 class ProjectForm(forms.ModelForm):
@@ -57,7 +56,7 @@ class ProjectAdmin(ModelAdmin):
     autocomplete_fields = ["employer"]
     list_select_related = ["employer", "province", "service"]
     list_per_page = 30
-    inlines = [ProjectImageInline, DocumentInline]
+    inlines = [ProjectImageInline]
     actions = ["publish", "unpublish"]
     fieldsets = [
         ("مشخصات اصلی", {"fields": ["title", "province", "county", "service", "employer"]}),

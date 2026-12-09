@@ -1,3 +1,12 @@
 {% extends 'portal/layout.html' %}{% load zh %}
 {% block title %}پروژه‌های من{% endblock %}
-{% block portal %}<h1>پروژه‌های من</h1>{% for project in projects %}<article class="portal-card"><h2><a href="{% url 'portal:project' project.pk %}">{{ project.title }}</a></h2><p>{{ project.employer_name }} · در حال اجرا</p><p>آخرین انتشار: {{ project.latest|jdate|default:'—' }}</p></article>{% empty %}<p>پروژه فعالی به حساب شما اختصاص داده نشده است.</p>{% endfor %}{% endblock %}
+{% block portal %}
+<div class="portal-heading"><div><p class="portal-kicker">{{ user.employer_account.client.name|default:user.get_username }}</p><h1>پروژه‌های من</h1><p class="portal-muted">برای مشاهده و دریافت اسناد، پروژه موردنظر را انتخاب کنید.</p></div><span class="portal-count">{{ projects|length|fa }} پروژه</span></div>
+<div class="portal-projects">
+{% for project in projects %}<article class="portal-project">
+  <div class="portal-bar"><span class="portal-project-icon" aria-hidden="true">▤</span><span class="portal-state">در حال اجرا</span></div>
+  <h2><a href="{% url 'portal:project' project.pk %}">{{ project.title }}</a></h2>
+  <p class="portal-muted">{{ project.employer_name }}</p>
+  <div class="portal-project-bottom"><span>{{ project.document_count|fa }} سند</span><a class="portal-button" href="{% url 'portal:project' project.pk %}">مشاهده اسناد <span aria-hidden="true">←</span></a></div>
+</article>{% empty %}<div class="portal-empty"><h2>هنوز پروژه‌ای در دسترس نیست</h2><p>برای بررسی دسترسی به پروژه‌های خود با مسئول پروژه تماس بگیرید.</p></div>{% endfor %}
+</div>{% endblock %}
