@@ -1,7 +1,7 @@
 {% load zh %}
 <a class="pcard" href="{{ p.get_absolute_url }}">
   <span class="pcard-top">
-    <span class="tag tag-{{ p.service.slug }}">{{ p.service.title }}</span>
+    {% if p.service_id %}<span class="tag tag-{{ p.service.slug }}">{{ p.service.title }}</span>{% endif %}
     <span class="status status-{{ p.status }}">{{ p.get_status_display }}</span>
   </span>
   <strong class="pcard-title">{{ p.title }}</strong>

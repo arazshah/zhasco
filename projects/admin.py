@@ -61,7 +61,7 @@ class ProjectAdmin(ModelAdmin):
     fieldsets = [
         ("مشخصات اصلی", {"fields": ["title", "province", "county", "service", "employer"]}),
         ("وضعیت و زمان‌بندی", {"fields": ["status", ("end_year", "end_month"), "scale"]}),
-        ("قرارداد", {"fields": [("contract_number", "contract_date"), "show_contract_number"]}),
+        ("قرارداد", {"fields": ["contract_row", ("contract_number", "contract_date"), "show_contract_number"]}),
         ("توضیحات و تصویر", {"fields": ["description", "cover"]}),
         ("انتشار", {"fields": ["is_published", "is_featured"]}),
     ]

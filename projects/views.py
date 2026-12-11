@@ -75,8 +75,8 @@ def province_api(request, slug):
         raise Http404
     qs = published().filter(province=province)
     items = [{
-        "id": p.pk, "title": p.title, "client": p.employer_name, "service": p.service.title,
-        "service_slug": p.service.slug, "status": p.status, "end": fa(p.end_label), "url": p.get_absolute_url(),
+        "id": p.pk, "title": p.title, "client": p.employer_name, "service": p.service.title if p.service_id else "",
+        "service_slug": p.service.slug if p.service_id else "", "status": p.status, "end": fa(p.end_label), "url": p.get_absolute_url(),
     } for p in qs]
     resp = JsonResponse({
         "name": province.name, "slug": province.slug, "count": len(items),

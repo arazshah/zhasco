@@ -30,20 +30,14 @@
 
   <h2 style="margin-top:56px">اهداف استراتژیک</h2>
   <div class="svc-grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
-    {% if values.goal_long %}<section class="card"><h3>بلندمدت</h3><ul class="checks">{% for v in values.goal_long %}<li>{{ v.text }}</li>{% endfor %}</ul></section>{% endif %}
-    {% if values.goal_mid %}<section class="card"><h3>میان‌مدت</h3><ul class="checks">{% for v in values.goal_mid %}<li>{{ v.text }}</li>{% endfor %}</ul></section>{% endif %}
     {% if values.goal_short %}<section class="card"><h3>کوتاه‌مدت</h3><ul class="checks">{% for v in values.goal_short %}<li>{{ v.text }}</li>{% endfor %}</ul></section>{% endif %}
+    {% if values.goal_mid %}<section class="card"><h3>میان‌مدت</h3><ul class="checks">{% for v in values.goal_mid %}<li>{{ v.text }}</li>{% endfor %}</ul></section>{% endif %}
+    {% if values.goal_long %}<section class="card"><h3>بلندمدت</h3><ul class="checks">{% for v in values.goal_long %}<li>{{ v.text }}</li>{% endfor %}</ul></section>{% endif %}
   </div>
 
-  {% if org_has_data %}
+  {% if org_chart.image %}
   <h2 style="margin-top:56px">ساختار سازمانی</h2>
-  <div class="org-wrap"><div class="org">
-    {% for r in org_roots %}
-    <ul><li class="root"><div class="node"><b>{{ r.title }}</b>{% if r.person %}<span>{{ r.person }}</span>{% endif %}</div>
-      {% if r.children.all %}<ul>{% for c in r.children.all %}<li><div class="node"><b>{{ c.title }}</b>{% if c.person %}<span>{{ c.person }}</span>{% endif %}</div>
-        {% if c.children.all %}<ul>{% for g in c.children.all %}<li><div class="node"><b>{{ g.title }}</b>{% if g.person %}<span>{{ g.person }}</span>{% endif %}</div></li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul>{% endif %}
-    </li></ul>{% endfor %}
-  </div></div>
+  <figure class="org-chart"><a href="{{ org_chart.image.url }}" data-lightbox data-alt="ساختار سازمانی"><img src="{{ org_chart.image.url }}" alt="ساختار سازمانی {{ site.company_name }}" loading="lazy"></a></figure>
   {% endif %}
 </div></div>
 {% endblock %}

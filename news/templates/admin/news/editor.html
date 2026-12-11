@@ -1,0 +1,9 @@
+<div data-news-editor data-upload-url="{{ upload_url }}">
+  {% include "unfold/forms/wysiwyg.html" %}
+  <div class="flex flex-wrap gap-3 mt-3">
+    <button type="button" data-news-image class="border border-base-200 rounded-default px-3 py-2">درج تصویر در متن</button>
+    <div hidden>{{ image_picker }}</div>
+    <span data-news-status role="status" aria-live="polite"></span>
+  </div>
+  <p class="help mt-2">برای درج لینک، متن را انتخاب کنید و دکمهٔ پیوند در نوار ابزار را بزنید. تصویر JPG، PNG یا WebP تا ۵ مگابایت؛ تصویر در محل نشانگر درج می‌شود.</p>
+</div>

@@ -8,7 +8,7 @@ from django.views.decorators.http import require_http_methods, require_GET
 
 from core import antispam, map_data
 from core.forms import ContactForm
-from core.models import (Certificate, Client, Office, OrgUnit, Province, RndResource, TeamMember,
+from core.models import (Certificate, Client, Office, OrgChart, Province, RndResource, TeamMember,
                          TimelineEvent, ValueItem)
 from news.models import Post
 from projects.models import Project, ServiceArea
@@ -44,12 +44,10 @@ def about(request):
     values = {}
     for v in ValueItem.objects.all():
         values.setdefault(v.kind, []).append(v)
-    roots = OrgUnit.objects.filter(parent=None).prefetch_related("children__children")
     return render(request, "core/about.html", {
         "values": values,
         "timeline": TimelineEvent.objects.all(),
-        "org_roots": roots,
-        "org_has_data": roots.exists(),
+        "org_chart": OrgChart.objects.first(),
     })
 
 

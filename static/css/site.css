@@ -332,3 +332,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--teal); bord
   .sec-head { flex-direction: column; align-items: start; }
 }
 @media print { .site-header, .site-footer, .cta { display: none; } }
+
+/* Company identity and uploaded organisation chart */
+.hero-logo { width: 100%; max-width: 460px; height: auto; margin-block: 12px 24px; }
+.brand { flex-shrink: 0; }
+.org-chart { margin: 0; }
+.org-chart img { width: 100%; height: auto; }
+.prose a { text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }

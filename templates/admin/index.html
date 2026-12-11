@@ -26,7 +26,7 @@
     <section class="zh-card">
       <header><h2>پروژه‌ها به تفکیک حوزه</h2></header>
       {% for r in by_service %}
-        <div class="zh-row"><span>{{ r.service__title }}</span><b>{{ r.n|fa_num }}</b></div>
+        <div class="zh-row"><span>{{ r.service__title|default:"بدون حوزه خدمات" }}</span><b>{{ r.n|fa_num }}</b></div>
       {% endfor %}
       {% if unpublished %}<p class="zh-muted">{{ unpublished|fa_num }} پروژه منتشر نشده است.</p>{% endif %}
     </section>

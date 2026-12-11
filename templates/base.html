@@ -25,7 +25,7 @@
 <header class="site-header" id="top">
   <div class="wrap bar">
     <a class="brand" href="{% url 'core:home' %}" aria-label="{{ site.company_name }}">
-      <img src="{% static 'img/logo-full.png' %}" alt="{{ site.company_name }}" height="46">
+      <img src="{% static 'img/logo-bird.png' %}" alt="{{ site.company_name }}" height="46">
     </a>
     <button class="burger" aria-label="منو" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <nav id="nav" class="nav" aria-label="منوی اصلی">
@@ -37,7 +37,7 @@
       <a href="{% url 'core:team' %}" {% if p == 'team' %}aria-current="page"{% endif %}>تیم ما</a>
       <a href="{% url 'core:quality' %}" {% if p == 'quality' %}aria-current="page"{% endif %}>کیفیت و گواهینامه‌ها</a>
       <a href="{% url 'news:list' %}" {% if n == 'news' %}aria-current="page"{% endif %}>اخبار</a>
-      <a href="{% url 'regulations:list' %}" {% if n == 'regulations' %}aria-current="page"{% endif %}>بخشنامه‌ها و آیین‌نامه‌ها</a>
+      <a href="{% url 'regulations:list' %}" {% if n == 'regulations' %}aria-current="page"{% endif %}>بخشنامه، آیین‌نامه و نشریه</a>
       <a class="btn btn-sm nav-cta" href="{% url 'core:contact' %}">تماس با ما</a>
       <a href="{% url 'portal:index' %}">پنل کارفرمایان</a>
       {% endwith %}
@@ -59,7 +59,7 @@
       <ul>
         <li><a href="{% url 'projects:list' %}">پروژه‌ها</a></li>
         <li><a href="{% url 'projects:services' %}">خدمات</a></li>
-        <li><a href="{% url 'regulations:list' %}">بخشنامه‌ها و آیین‌نامه‌ها</a></li>
+        <li><a href="{% url 'regulations:list' %}">بخشنامه، آیین‌نامه و نشریه</a></li>
         <li><a href="{% url 'core:rnd' %}">پژوهش و توسعه</a></li>
         <li><a href="{% url 'careers:list' %}">فرصت‌های شغلی</a></li>
         <li><a href="{% url 'core:contact' %}">تماس با ما</a></li>
