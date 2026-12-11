@@ -34,6 +34,7 @@ class Regulation(models.Model):
     class Kind(models.TextChoices):
         CIRCULAR = "circular", "بخشنامه"
         REGULATION = "regulation", "آیین‌نامه"
+        PUBLICATION = "publication", "نشریه"
 
     title = models.CharField("عنوان", max_length=250)
     kind = models.CharField("نوع سند", max_length=12, choices=Kind.choices)
@@ -47,8 +48,8 @@ class Regulation(models.Model):
     is_published = models.BooleanField("منتشر شده", default=False, db_index=True)
 
     class Meta:
-        verbose_name = "بخشنامه / آیین‌نامه"
-        verbose_name_plural = "بخشنامه‌ها و آیین‌نامه‌ها"
+        verbose_name = "بخشنامه / آیین‌نامه / نشریه"
+        verbose_name_plural = "بخشنامه، آیین‌نامه و نشریه"
         ordering = ["-issued_on", "-pk"]
 
     def __str__(self):

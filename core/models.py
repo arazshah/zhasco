@@ -1,5 +1,11 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
+
+
+def validate_site_image_size(value):
+    if value.size > 5 * 1024 * 1024:
+        raise ValidationError("حجم تصویر نباید بیش از ۵ مگابایت باشد.")
 
 
 class SiteSettings(models.Model):
@@ -117,6 +123,22 @@ class TeamMember(models.Model):
     @property
     def initials(self):
         return "".join(w[0] for w in self.name.split()[:2])
+
+
+class OrgChart(models.Model):
+    image = models.ImageField("تصویر ساختار سازمانی", upload_to="organization/",
+                              validators=[validate_site_image_size])
+
+    class Meta:
+        verbose_name = "ساختار سازمانی"
+        verbose_name_plural = "ساختار سازمانی"
+
+    def __str__(self):
+        return "ساختار سازمانی"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
 
 
 class OrgUnit(models.Model):

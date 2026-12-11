@@ -48,11 +48,12 @@ class Project(models.Model):
     title = models.CharField("عنوان پروژه", max_length=400)
     province = models.ForeignKey("core.Province", verbose_name="استان", on_delete=models.PROTECT, related_name="projects")
     county = models.CharField("شهرستان", max_length=80, blank=True)
-    service = models.ForeignKey(ServiceArea, verbose_name="حوزه خدمات", on_delete=models.PROTECT, related_name="projects")
+    service = models.ForeignKey(ServiceArea, verbose_name="حوزه خدمات", on_delete=models.PROTECT, related_name="projects", null=True, blank=True)
     client = models.CharField("نام کارفرما در داده‌های قبلی", max_length=200, editable=False)
     employer = models.ForeignKey("core.Client", on_delete=models.PROTECT, null=True, blank=True,
                                  related_name="owned_projects", verbose_name="کارفرمای مالک")
     status = models.CharField("وضعیت", max_length=12, choices=STATUS, default="completed")
+    contract_row = models.PositiveIntegerField("ردیف پیمان", null=True, blank=True)
     contract_number = models.CharField("شماره قرارداد", max_length=60, blank=True)
     contract_date = models.CharField("تاریخ قرارداد (شمسی)", max_length=10, blank=True, validators=[JALALI_DATE],
                                      help_text="مثال: ۱۴۰۱/۰۳/۲۸")

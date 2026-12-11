@@ -23,7 +23,7 @@ class JalaliUserAdmin(JalaliAdminMixin, UserAdmin, ModelAdmin):
     form = UserChangeForm
     change_password_form = AdminPasswordChangeForm
 
-from core.models import (Certificate, Client, ContactMessage, Office, OrgUnit, Province, RndResource,
+from core.models import (Certificate, Client, ContactMessage, Office, OrgChart, Province, RndResource,
                          SiteSettings, TeamMember, TimelineEvent, ValueItem)
 
 
@@ -83,12 +83,18 @@ class TeamMemberAdmin(ModelAdmin):
     search_fields = ["name", "position"]
 
 
-@admin.register(OrgUnit)
-class OrgUnitAdmin(ModelAdmin):
-    list_display = ["title", "person", "parent", "order"]
-    list_editable = ["order"]
-    list_filter = ["parent"]
-    search_fields = ["title", "person"]
+@admin.register(OrgChart)
+class OrgChartAdmin(ModelAdmin):
+    fields = ["image"]
+
+    def has_add_permission(self, request):
+        return not OrgChart.objects.exists() and super().has_add_permission(request)
+
+    def changelist_view(self, request, extra_context=None):
+        chart = OrgChart.objects.first()
+        if chart:
+            return HttpResponseRedirect(reverse("admin:core_orgchart_change", args=[chart.pk]))
+        return super().changelist_view(request, extra_context)
 
 
 @admin.register(Certificate)

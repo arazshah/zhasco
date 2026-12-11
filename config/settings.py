@@ -210,7 +210,7 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {"title": "اخبار و مقالات", "icon": "newspaper", "link": reverse_lazy("admin:news_post_changelist")},
-                    {"title": "بخشنامه‌ها و آیین‌نامه‌ها", "icon": "description", "link": reverse_lazy("admin:regulations_regulation_changelist")},
+                    {"title": "بخشنامه، آیین‌نامه و نشریه", "icon": "description", "link": reverse_lazy("admin:regulations_regulation_changelist")},
                     {"title": "حوزه‌های خدمات", "icon": "construction", "link": reverse_lazy("admin:projects_servicearea_changelist")},
                     {"title": "منابع پژوهش و توسعه", "icon": "science", "link": reverse_lazy("admin:core_rndresource_changelist")},
                 ],
@@ -221,7 +221,7 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {"title": "اعضای تیم", "icon": "groups", "link": reverse_lazy("admin:core_teammember_changelist")},
-                    {"title": "ساختار سازمانی", "icon": "account_tree", "link": reverse_lazy("admin:core_orgunit_changelist")},
+                    {"title": "ساختار سازمانی", "icon": "account_tree", "link": reverse_lazy("admin:core_orgchart_changelist")},
                     {"title": "گواهینامه‌ها", "icon": "verified", "link": reverse_lazy("admin:core_certificate_changelist")},
                     {"title": "دفاتر و شعب", "icon": "location_city", "link": reverse_lazy("admin:core_office_changelist")},
                     {"title": "سیاست‌ها و اهداف", "icon": "flag", "link": reverse_lazy("admin:core_valueitem_changelist")},
