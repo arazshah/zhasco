@@ -8,5 +8,5 @@
   <h2><a href="{% url 'portal:project' project.pk %}">{{ project.title }}</a></h2>
   <p class="portal-muted">{{ project.employer_name }}</p>
   <div class="portal-project-bottom"><span>{{ project.document_count|fa }} سند</span><a class="portal-button" href="{% url 'portal:project' project.pk %}">مشاهده اسناد <span aria-hidden="true">←</span></a></div>
-</article>{% empty %}<div class="portal-empty"><h2>هنوز پروژه‌ای در دسترس نیست</h2><p>برای بررسی دسترسی به پروژه‌های خود با مسئول پروژه تماس بگیرید.</p></div>{% endfor %}
+</article>{% empty %}<div class="portal-empty"><h2>هنوز پروژه‌ای در دسترس نیست</h2><p>برای بررسی دسترسی به پروژه‌های خود با دفتر مرکزی شرکت تماس بگیرید.</p></div>{% endfor %}
 </div>{% endblock %}

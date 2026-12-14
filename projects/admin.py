@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.db import models
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.contrib.filters.admin import ChoicesDropdownFilter, RelatedDropdownFilter
-from unfold.contrib.forms.widgets import WysiwygWidget
+from core.widgets import RichTextWidget, ServiceListWidget
 from unfold.decorators import action, display
 
 from projects.models import Project, ProjectImage, ServiceArea
@@ -31,12 +31,21 @@ class ProjectImageInline(TabularInline):
     fields = ["image", "caption", "order"]
 
 
+class ServiceAreaForm(forms.ModelForm):
+    class Meta:
+        model = ServiceArea
+        fields = "__all__"
+        widgets = {"bullets": ServiceListWidget}
+
+
 @admin.register(ServiceArea)
 class ServiceAreaAdmin(ModelAdmin):
+    formfield_overrides = {models.TextField: {"widget": RichTextWidget}}
+    form = ServiceAreaForm
+
     list_display = ["title", "slug", "project_count", "is_published", "order"]
     list_editable = ["is_published", "order"]
     prepopulated_fields = {}
-    formfield_overrides = {models.TextField: {"widget": WysiwygWidget}}
     fields = ["title", "slug", "icon", "summary", "image", "bullets", "body", "order", "is_published"]
 
     @display(description="تعداد پروژه")
@@ -46,6 +55,7 @@ class ServiceAreaAdmin(ModelAdmin):
 
 @admin.register(Project)
 class ProjectAdmin(ModelAdmin):
+    formfield_overrides = {models.TextField: {"widget": RichTextWidget}}
     form = ProjectForm
     list_display = ["short_title", "province", "service", "client_short", "status_badge", "end_label", "is_featured", "is_published"]
     list_editable = ["is_featured", "is_published"]

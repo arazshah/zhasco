@@ -1,9 +1,9 @@
-{% extends 'portal/layout.html' %}
+{% extends 'portal/layout.html' %}{% load zh %}
 {% block title %}{{ revision.title }}{% endblock %}
 {% block portal %}
 <a class="portal-back" href="{% url 'portal:project' revision.document.project_id %}">بازگشت به اسناد پروژه</a>
 <div class="portal-heading"><div><p class="portal-kicker">{{ revision.document.project.title }}</p><h1>{{ revision.title }}</h1><span class="portal-category">{{ revision.document.get_category_display }}</span></div></div>
-{% if revision.notes %}<section class="portal-description"><h2>توضیح سند</h2>{{ revision.notes|linebreaks }}</section>{% endif %}
+{% if revision.notes %}<section class="portal-description"><h2>توضیح سند</h2><div class="prose">{{ revision.notes|clean_html }}</div></section>{% endif %}
 {% if related %}<p><a href="{% url 'portal:detail' related.pk %}">سند مرتبط: {{ related.title }}</a></p>{% endif %}
 <section class="portal-downloads"><h2>فایل‌های سند</h2>{% for file in revision.attachments.all %}<div class="portal-file"><span class="portal-filename">{{ file.title }}</span><div class="portal-file-actions"><a class="portal-outline" href="{% url 'portal:attachment' file.pk %}" target="_blank" rel="noopener" aria-label="مشاهده {{ file.title }} (در پنجره جدید)">مشاهده</a><a class="portal-button" href="{% url 'portal:attachment' file.pk %}?download=1" aria-label="دانلود {{ file.title }}">دانلود فایل <span aria-hidden="true">↓</span></a></div></div>{% empty %}<p>فایلی برای این سند در دسترس نیست.</p>{% endfor %}</section>
 {% endblock %}

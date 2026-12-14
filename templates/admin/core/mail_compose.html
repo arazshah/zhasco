@@ -1,5 +1,6 @@
 {% extends "admin/base_site.html" %}
 {% load static %}
+{% block extrahead %}{{ block.super }}{{ form.media }}{% endblock %}
 {% block content %}
 <div style="max-width:880px">
   {% if not configured %}<p class="zh-muted" style="margin-bottom:12px">رمز صندوق ایمیل (MAIL_PASSWORD) تنظیم نشده است؛ ارسال ممکن نیست.</p>{% endif %}

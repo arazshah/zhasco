@@ -9,7 +9,7 @@
     <article class="card office-card" id="office-{{ o.pk }}">
       {% if o.photo %}<img src="{{ o.photo.url }}" alt="{{ o.name }}" loading="lazy">{% endif %}
       <div><h3>{{ o.name }} — {{ o.city }}{% if o.is_headquarters %}<span class="hq">مرکزی</span>{% endif %}</h3>
-        <p>{{ o.address }}</p>
+        <div class="prose">{{ o.address|clean_html }}</div>
         <dl class="dl">
           {% if o.phones %}<dt>تلفن</dt><dd dir="ltr" style="text-align:right">{% for ph in o.phone_list %}<a href="tel:{{ ph }}">{{ ph|fa }}</a>{% if not forloop.last %} ، {% endif %}{% endfor %}</dd>{% endif %}
           {% if o.fax %}<dt>فکس</dt><dd dir="ltr" style="text-align:right">{{ o.fax|fa }}</dd>{% endif %}

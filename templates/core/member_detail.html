@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load zh %}
+{% block title %}{{ member.name }} | {{ site.company_name }}{% endblock %}
+{% block content %}
+{% include "partials/page_head.html" with title=member.name lead=member.position %}
+<div class="page"><div class="wrap">
+  <a class="member-cv" href="{% url 'core:team' %}">بازگشت به اعضای تیم</a>
+  <div class="two-col member-profile">
+    <section class="prose">
+      <h2>معرفی و سوابق حرفه‌ای</h2>
+      {% if member.bio %}{{ member.bio|clean_html }}{% else %}<p>معرفی تکمیلی این عضو هنوز منتشر نشده است.</p>{% endif %}
+    </section>
+    <aside class="card">
+      {% if member.photo %}<img class="member-profile-photo" src="{{ member.photo.url }}" alt="{{ member.name }}">{% endif %}
+      {% if member.degree %}<p>{{ member.degree|fa }}</p>{% endif %}
+      {% if member.university %}<p>{{ member.university|fa }}</p>{% endif %}
+      {% if member.resume_pdf %}
+        <a class="btn resume-button" href="{% url 'core:member_resume' member.pk %}">{% include "partials/download_icon.html" %} دریافت رزومه <bdi>PDF</bdi></a>
+      {% else %}
+        <p class="muted">فایل رزومه هنوز منتشر نشده است.</p>
+      {% endif %}
+    </aside>
+  </div>
+</div></div>
+{% endblock %}

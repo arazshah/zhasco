@@ -2,5 +2,7 @@
 <article class="member">
   <div class="ph">{% if m.photo %}<img src="{{ m.photo.url }}" alt="{{ m.name|fa }}" loading="lazy">{% else %}{{ m.initials }}{% endif %}</div>
   <div class="body"><h3>{{ m.name|fa }}</h3><p class="pos">{{ m.position|fa }}</p>
-    {% if m.degree %}<small>{{ m.degree|fa }}</small>{% endif %}{% if m.university %}<small>{{ m.university|fa }}</small>{% endif %}</div>
+    {% if m.degree %}<small>{{ m.degree|fa }}</small>{% endif %}{% if m.university %}<small>{{ m.university|fa }}</small>{% endif %}
+    <a class="member-cv" href="{{ m.get_absolute_url }}" aria-label="دریافت CV — {{ m.name }}">دریافت <bdi>CV</bdi> <span aria-hidden="true">←</span></a>
+  </div>
 </article>

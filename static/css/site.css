@@ -339,3 +339,14 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--teal); bord
 .org-chart { margin: 0; }
 .org-chart img { width: 100%; height: auto; }
 .prose a { text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+
+.contract-row { background: var(--teal-l); color: var(--teal-d); font-weight: 700; }
+.resume-button, .member-cv { display: inline-flex; align-items: center; gap: .45rem; }
+.resume-button bdi { font-size: .75em; border: 1px solid currentColor; border-radius: .3em; padding-inline: .35em; }
+.member-cv { margin-block-start: .65rem; font-weight: 700; color: var(--teal-d); }
+.member-cv:hover { text-decoration: underline; }
+.member-profile { margin-block-start: 1rem; }
+.member-profile-photo { display: block; width: min(100%, 12rem); border-radius: .75rem; margin-block-end: 1rem; }
+@media (min-width: 1151px) {
+  .nav { flex-wrap: wrap; padding-block: .35rem; }
+}

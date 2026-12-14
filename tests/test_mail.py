@@ -86,7 +86,7 @@ class MailTests(TestCase):
         self.assertFalse(MailMessage.objects.filter(direction="out").exists())
 
     def test_failed_send_does_not_archive_attachment(self):
-        with mock.patch("core.mail.EmailMessage.send", side_effect=OSError("offline")):
+        with mock.patch("core.mail.EmailMultiAlternatives.send", side_effect=OSError("offline")):
             with self.assertRaises(mailer.MailError):
                 mailer.send("a@example.com", "s", "b", attachments=[SimpleUploadedFile("a.txt", b"a")])
         message = MailMessage.objects.get(direction="out")

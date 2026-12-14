@@ -9,7 +9,7 @@
       <div class="hero-intro" data-intro>
         <p class="eyebrow">پروژه‌های انجام‌شده در سراسر ایران</p>
         <h1 id="hero-title"><img class="hero-logo" src="{% static 'img/logo-full.png' %}" alt="{{ site.company_name }}"></h1>
-        <p class="lead">{{ site.hero_text }}</p>
+        <div class="lead prose">{{ site.hero_text|clean_html }}</div>
         <dl class="hero-stats">
           <div><dt>سال تجربه</dt><dd data-count="{{ years_active }}">{{ years_active|fa }}</dd></div>
           <div><dt>پروژه</dt><dd data-count="{{ stats.projects }}">{{ stats.projects|fa_num }}</dd></div>

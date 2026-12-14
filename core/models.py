@@ -1,5 +1,8 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+
+from core.resume_files import resume_storage, validate_pdf
+from core.validators import validate_navigation_url
 from django.urls import reverse
 
 
@@ -22,6 +25,8 @@ class SiteSettings(models.Model):
         "متن صفحه اصلی", blank=True,
         default="بیش از یک دهه مطالعه، طراحی و نظارت در شبکه‌های آبیاری و زهکشی، آبخیزداری، GIS و نقشه‌برداری. "
                 "روی یکی از استان‌ها کلیک کنید تا پروژه‌های انجام‌شده را ببینید.")
+    resume_pdf = models.FileField("رزومه شرکت (PDF)", storage=resume_storage,
+                                  upload_to="company/", blank=True, validators=[validate_pdf])
     about_text = models.TextField("معرفی شرکت", blank=True)
     ims_text = models.TextField("سیستم مدیریت یکپارچه (IMS)", blank=True)
     hse_text = models.TextField("خط‌مشی ایمنی، بهداشت و محیط زیست (HSE)", blank=True)
@@ -51,6 +56,22 @@ class SiteSettings(models.Model):
     def load(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+
+class NavigationLink(models.Model):
+    title = models.CharField("عنوان منو", max_length=100)
+    url = models.CharField("نشانی", max_length=500, validators=[validate_navigation_url],
+                           help_text="نشانی کامل HTTP/HTTPS یا مسیر داخل سایت، مانند /about/")
+    order = models.PositiveSmallIntegerField("ترتیب", default=0)
+    is_active = models.BooleanField("نمایش در منو", default=True)
+
+    class Meta:
+        ordering = ["order", "pk"]
+        verbose_name = "لینک منو"
+        verbose_name_plural = "لینک‌های منوی اصلی"
+
+    def __str__(self):
+        return self.title
 
 
 class Province(models.Model):
@@ -106,7 +127,9 @@ class TeamMember(models.Model):
     position = models.CharField("سمت", max_length=120)
     degree = models.CharField("مدرک تحصیلی", max_length=150, blank=True)
     university = models.CharField("دانشگاه و سال اخذ مدرک", max_length=200, blank=True)
-    bio = models.TextField("توضیحات", blank=True)
+    bio = models.TextField("معرفی و سوابق حرفه‌ای", blank=True)
+    resume_pdf = models.FileField("رزومه (PDF)", storage=resume_storage,
+                                  upload_to="team/", blank=True, validators=[validate_pdf])
     photo = models.ImageField("عکس", upload_to="team/", blank=True)
     is_leadership = models.BooleanField("مدیریت ارشد", default=False)
     is_published = models.BooleanField("نمایش در سایت", default=True)
@@ -119,6 +142,9 @@ class TeamMember(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse("core:member_detail", args=[self.pk])
 
     @property
     def initials(self):

@@ -1,13 +1,14 @@
 {% load zh %}
 <a class="pcard" href="{{ p.get_absolute_url }}">
   <span class="pcard-top">
-    {% if p.service_id %}<span class="tag tag-{{ p.service.slug }}">{{ p.service.title }}</span>{% endif %}
+    {% if p.contract_row != None %}<span class="tag contract-row">ردیف پیمان {{ p.contract_row|fa }}</span>{% endif %}
     <span class="status status-{{ p.status }}">{{ p.get_status_display }}</span>
   </span>
   <strong class="pcard-title">{{ p.title }}</strong>
   <span class="pcard-meta">
     <span>{{ p.province.name }}{% if p.county %} · {{ p.county }}{% endif %}</span>
     <span>{{ p.employer_name|truncatechars:48 }}</span>
+    {% if p.service_id %}<span>{{ p.service.title }}</span>{% endif %}
     {% if p.end_label %}<span>{{ p.end_label|fa }}</span>{% endif %}
   </span>
 </a>

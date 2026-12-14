@@ -29,7 +29,7 @@ class ContentRevisionTests(TestCase):
         response = self.client.get("/")
         self.assertContains(response, 'class="hero-logo"')
         self.assertNotContains(response, "هر نقطه‌ای که رنگ دارد")
-        self.assertContains(response, 'img/logo-bird.png')
+        self.assertNotContains(response, 'img/logo-bird.png')
 
     def test_goals_are_short_mid_long_in_document_order(self):
         for kind in ("goal_short", "goal_mid", "goal_long"):

@@ -10,7 +10,11 @@
   <div>
     {% if s.image %}<img src="{{ s.image.url }}" alt="{{ s.title }}" style="border-radius:14px;margin-bottom:24px;width:100%">{% endif %}
     <div class="prose">{{ s.body|clean_html }}</div>
-    {% if s.bullet_list %}<h2 style="margin-top:32px">دامنه خدمات</h2><ul class="checks">{% for b in s.bullet_list %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+    {% if s.bullets %}
+      <h2 style="margin-top:32px">دامنه خدمات</h2>
+      {% if '<' in s.bullets %}<div class="prose">{{ s.bullets|clean_html }}</div>
+      {% else %}<ul class="checks">{% for b in s.bullet_list %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+    {% endif %}
   </div>
   <aside class="stack">
     <div class="card"><h3>در این حوزه</h3><p><b style="font-size:2rem;color:var(--teal-d)">{{ project_count|fa_num }}</b> پروژه انجام یا در حال انجام</p>
