@@ -48,6 +48,9 @@ h1 { font-size: clamp(1.8rem, 3.6vw, 2.9rem); }
 h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); }
 h3 { font-size: 1.1rem; }
 p { margin: 0 0 1em; }
+p, .prose, .lead, .portal-login-note {
+  text-align: justify;
+}
 :focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; border-radius: 4px; }
 .wrap { width: min(var(--wrap), 100% - 32px); margin-inline: auto; }
 .skip { position: absolute; inset-inline-start: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; z-index: 100; }
