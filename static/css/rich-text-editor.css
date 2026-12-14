@@ -1,6 +1,6 @@
 [data-rich-text-editor] trix-editor {
   direction: rtl;
-  text-align: start;
+  text-align: justify;
 }
 [data-rich-text-editor] [data-trix-button-group="file-tools"] {
   display: none;
