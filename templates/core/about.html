@@ -15,12 +15,15 @@
         <dt>سال تأسیس</dt><dd>{{ site.founded_year|fa }}</dd>
         <dt>سابقه</dt><dd>{{ years_active|fa }} سال</dd>
       </dl>
+      {% if site.resume_pdf %}
+      <a class="btn resume-button" href="{% url 'core:company_resume' %}">{% include "partials/download_icon.html" %} دریافت رزومه شرکت <bdi>PDF</bdi></a>
+      {% endif %}
     </aside>
   </div>
 
   {% if timeline %}
   <h2 style="margin-top:56px">مسیر رشد شرکت</h2>
-  <ol class="timeline">{% for e in timeline %}<li><span class="yr">{{ e.year|fa }}</span> — <strong>{{ e.title }}</strong><p class="muted">{{ e.text }}</p></li>{% endfor %}</ol>
+  <ol class="timeline">{% for e in timeline %}<li><span class="yr">{{ e.year|fa }}</span> — <strong>{{ e.title }}</strong><div class="prose muted">{{ e.text|clean_html }}</div></li>{% endfor %}</ol>
   {% endif %}
 
   <div class="two-col" style="margin-top:48px">

@@ -2,15 +2,17 @@
 import imaplib
 import logging
 import re
+from html import unescape
 from datetime import timezone as dt_timezone
 from email import message_from_bytes, policy
 from email.utils import parseaddr, parsedate_to_datetime
 
 import nh3
 from django.conf import settings
-from django.core.mail import EmailMessage, get_connection
+from django.core.mail import EmailMultiAlternatives, get_connection
 from django.db import transaction
 from django.utils import timezone
+from django.utils.html import strip_tags
 
 from core import secrets as secretbox
 from core.models import MailAttachment, MailMessage, MailSettings, MailSync
@@ -67,7 +69,7 @@ def test_connection():
 
 
 def _clean(html):
-    return nh3.clean(html[:MAX_BODY], tags=SAFE_TAGS, attributes={"a": {"href"}}, link_rel="noopener noreferrer",
+    return nh3.clean(html[:MAX_BODY], tags=SAFE_TAGS, attributes={"a": {"href"}, "*": {"dir"}}, link_rel="noopener noreferrer",
                      url_schemes={"http", "https", "mailto"})
 
 
@@ -169,8 +171,17 @@ def send(to, subject, body, cc="", reply_to_msg=None, attachments=()):
     cc_list = [a.strip() for a in re.split(r"[,;\s]+", cc) if a.strip()]
     conn = get_connection(host=c["smtp_host"], port=c["smtp_port"], username=c["user"], password=c["password"],
                           use_tls=True, timeout=20)
-    mail = EmailMessage(subject=subject, body=body, to=to_list, cc=cc_list, from_email=f"{c['from_name']} <{c['user']}>",
-                        connection=conn)
+    body_html = ""
+    if re.match(r"^<(div|p|ul|ol|h[1-4]|blockquote|strong|br)\b", body, re.IGNORECASE):
+        body_html = _clean(f'<div dir="rtl">{body}</div>')
+        plain_html = re.sub(r"<br>|</(?:div|p|li|h[1-4]|blockquote)>", "\n", body_html)
+        body = unescape(strip_tags(plain_html)).strip()
+    mail = EmailMultiAlternatives(
+        subject=subject, body=body, to=to_list, cc=cc_list,
+        from_email=f"{c['from_name']} <{c['user']}>", connection=conn,
+    )
+    if body_html:
+        mail.attach_alternative(body_html, "text/html")
     error = ""
     try:
         for name, content in payloads:
@@ -184,7 +195,7 @@ def send(to, subject, body, cc="", reply_to_msg=None, attachments=()):
     with transaction.atomic():
         message = MailMessage.objects.create(
             direction="out", from_name=c["from_name"], from_addr=c["user"],
-            to_addrs=", ".join(to_list), subject=subject[:500], body_text=body, sent_at=timezone.now(),
+            to_addrs=", ".join(to_list), subject=subject[:500], body_text=body, body_html=body_html, sent_at=timezone.now(),
             is_read=True, error=error, has_attachments=bool(payloads) and not error)
         if not error:
             MailAttachment.objects.bulk_create([

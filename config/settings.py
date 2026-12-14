@@ -256,6 +256,7 @@ UNFOLD = {
                 "collapsible": True,
                 "separator": True,
                 "items": [
+                    {"title": "لینک‌های منوی اصلی", "icon": "menu", "link": reverse_lazy("admin:core_navigationlink_changelist")},
                     {"title": "تنظیمات سایت", "icon": "settings", "link": reverse_lazy("admin:core_sitesettings_changelist")},
                     {"title": "استان‌ها و نقشه", "icon": "map", "link": reverse_lazy("admin:core_province_changelist")},
                 ],

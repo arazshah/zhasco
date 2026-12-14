@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.db import models
 from unfold.admin import ModelAdmin
-from unfold.contrib.forms.widgets import WysiwygWidget
+from core.widgets import RichTextWidget
 from unfold.decorators import action, display
 
 from careers.models import JobApplication, JobPosting
@@ -13,7 +13,7 @@ from core.templatetags.zh import jdate
 class JobPostingAdmin(JalaliAdminMixin, ModelAdmin):
     list_display = ["title", "location", "job_type", "is_active", "application_count"]
     list_editable = ["is_active"]
-    formfield_overrides = {models.TextField: {"widget": WysiwygWidget}}
+    formfield_overrides = {models.TextField: {"widget": RichTextWidget}}
 
     @display(description="رزومه‌ها")
     def application_count(self, obj):

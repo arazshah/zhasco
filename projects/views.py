@@ -4,6 +4,7 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET
 
+from core.jalali import DIGITS
 from core.models import Province
 from core.templatetags.zh import fa
 from projects.models import Project, ServiceArea
@@ -26,7 +27,11 @@ def project_list(request):
     if status in ("completed", "ongoing"):
         qs = qs.filter(status=status)
     if q:
-        qs = qs.filter(Q(title__icontains=q) | Q(employer__name__icontains=q) | Q(client__icontains=q) | Q(county__icontains=q))
+        query = Q(title__icontains=q) | Q(employer__name__icontains=q) | Q(client__icontains=q) | Q(county__icontains=q)
+        row = q.translate(DIGITS)
+        if row.isascii() and row.isdecimal() and int(row) <= 2147483647:
+            query |= Q(contract_row=int(row))
+        qs = qs.filter(query)
     page = Paginator(qs, 18).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)

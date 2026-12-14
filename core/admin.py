@@ -8,10 +8,10 @@ from django.urls import reverse
 from django.utils.html import format_html
 from unfold.admin import ModelAdmin
 from unfold.forms import UserCreationForm, UserChangeForm, AdminPasswordChangeForm
-from unfold.contrib.forms.widgets import WysiwygWidget
 from unfold.decorators import action, display
 from core.jalali import JalaliAdminMixin
 from core.templatetags.zh import jdate
+from core.widgets import ResumeFileWidget, RichTextWidget
 
 
 admin.site.unregister(User)
@@ -23,16 +23,35 @@ class JalaliUserAdmin(JalaliAdminMixin, UserAdmin, ModelAdmin):
     form = UserChangeForm
     change_password_form = AdminPasswordChangeForm
 
-from core.models import (Certificate, Client, ContactMessage, Office, OrgChart, Province, RndResource,
+from core.models import (Certificate, Client, ContactMessage, NavigationLink, Office, OrgChart, Province, RndResource,
                          SiteSettings, TeamMember, TimelineEvent, ValueItem)
 
 
+class EditorialAdmin(ModelAdmin):
+    formfield_overrides = {models.TextField: {"widget": RichTextWidget}}
+
+
+class ResumeAdmin(EditorialAdmin):
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "resume_pdf":
+            kwargs["widget"] = ResumeFileWidget(attrs={"accept": ".pdf,application/pdf"})
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+
+@admin.register(NavigationLink)
+class NavigationLinkAdmin(ModelAdmin):
+    list_display = ["title", "url", "order", "is_active"]
+    list_editable = ["order", "is_active"]
+    search_fields = ["title", "url"]
+
+
 @admin.register(SiteSettings)
-class SiteSettingsAdmin(ModelAdmin):
+class SiteSettingsAdmin(ResumeAdmin):
     fieldsets = [
         ("هویت شرکت", {"fields": ["company_name", "company_name_en", "legal_form", "registration_number",
                                   "founded_year", "tagline", "meta_description"]}),
         ("صفحه اصلی", {"fields": ["hero_title", "hero_text"]}),
+        ("رزومه شرکت", {"fields": ["resume_pdf"]}),
         ("متن‌های معرفی", {"fields": ["about_text", "ims_text", "hse_text", "rnd_text"]}),
         ("ارتباط و شبکه‌های اجتماعی", {"fields": ["email", "website", "instagram", "linkedin", "telegram", "eitaa", "whatsapp"]}),
     ]
@@ -67,7 +86,7 @@ class ProvinceAdmin(ModelAdmin):
 
 
 @admin.register(Office)
-class OfficeAdmin(ModelAdmin):
+class OfficeAdmin(EditorialAdmin):
     list_display = ["name", "city", "province", "is_headquarters", "order"]
     list_editable = ["order"]
     fieldsets = [
@@ -77,7 +96,7 @@ class OfficeAdmin(ModelAdmin):
 
 
 @admin.register(TeamMember)
-class TeamMemberAdmin(ModelAdmin):
+class TeamMemberAdmin(ResumeAdmin):
     list_display = ["name", "position", "degree", "is_leadership", "is_published", "order"]
     list_editable = ["is_leadership", "is_published", "order"]
     search_fields = ["name", "position"]
@@ -98,7 +117,7 @@ class OrgChartAdmin(ModelAdmin):
 
 
 @admin.register(Certificate)
-class CertificateAdmin(ModelAdmin):
+class CertificateAdmin(EditorialAdmin):
     list_display = ["title", "code", "kind", "is_published", "order"]
     list_editable = ["is_published", "order"]
 
@@ -142,7 +161,7 @@ class ValueItemAdmin(ModelAdmin):
 
 
 @admin.register(TimelineEvent)
-class TimelineEventAdmin(ModelAdmin):
+class TimelineEventAdmin(EditorialAdmin):
     list_display = ["year", "title"]
 
 
@@ -153,7 +172,7 @@ class RndResourceAdmin(ModelAdmin):
 
 
 @admin.register(ContactMessage)
-class ContactMessageAdmin(ModelAdmin):
+class ContactMessageAdmin(EditorialAdmin):
     list_display = ["name", "subject", "phone", "email", "created_display", "ip", "is_read"]
     list_filter = ["is_read"]
     search_fields = ["name", "subject", "message", "phone", "email"]
@@ -182,7 +201,7 @@ from django.shortcuts import get_object_or_404, redirect, render  # noqa: E402
 from django.urls import path  # noqa: E402
 from django.utils.html import format_html, format_html_join  # noqa: E402
 from django.utils.safestring import mark_safe  # noqa: E402
-from unfold.widgets import (UnfoldAdminPasswordWidget, UnfoldAdminTextareaWidget,  # noqa: E402
+from unfold.widgets import (UnfoldAdminPasswordWidget,  # noqa: E402
                             UnfoldAdminTextInputWidget)
 
 from core import mail as mailer  # noqa: E402
@@ -211,7 +230,7 @@ class ComposeForm(forms.Form):
                          help_text="چند گیرنده را با ویرگول جدا کنید")
     cc = forms.CharField(label="رونوشت (Cc)", required=False, widget=UnfoldAdminTextInputWidget(attrs={"dir": "ltr"}))
     subject = forms.CharField(label="موضوع", max_length=300, widget=UnfoldAdminTextInputWidget())
-    body = forms.CharField(label="متن", widget=UnfoldAdminTextareaWidget(attrs={"rows": 14}))
+    body = forms.CharField(label="متن", widget=RichTextWidget())
     attachments = MultipleFileField(label="فایل‌های پیوست", required=False, widget=MultipleFileInput())
 
     def __init__(self, *args, **kwargs):

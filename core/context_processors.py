@@ -1,7 +1,7 @@
 import jdatetime
 from django.utils import timezone
 
-from core.models import Office, SiteSettings
+from core.models import NavigationLink, Office, SiteSettings
 
 
 def site(request):
@@ -11,6 +11,7 @@ def site(request):
                                    ("ایتا", s.eitaa), ("واتساپ", s.whatsapp)] if u]
     return {
         "site": s,
+        "navigation_links": NavigationLink.objects.filter(is_active=True),
         "socials": socials,
         "footer_offices": list(Office.objects.all()[:4]),
         "jalali_year": now.year,

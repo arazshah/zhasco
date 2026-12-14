@@ -2,13 +2,13 @@ import time
 
 from django.contrib import messages
 from django.db.models import Count, Q
-from django.http import HttpResponse
-from django.shortcuts import redirect, render
+from django.http import FileResponse, Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_GET
 
 from core import antispam, map_data
 from core.forms import ContactForm
-from core.models import (Certificate, Client, Office, OrgChart, Province, RndResource, TeamMember,
+from core.models import (Certificate, Client, Office, OrgChart, Province, RndResource, SiteSettings, TeamMember,
                          TimelineEvent, ValueItem)
 from news.models import Post
 from projects.models import Project, ServiceArea
@@ -57,6 +57,32 @@ def team(request):
         "leaders": [m for m in members if m.is_leadership],
         "members": [m for m in members if not m.is_leadership],
     })
+
+
+def member_detail(request, pk):
+    member = get_object_or_404(TeamMember, pk=pk, is_published=True)
+    return render(request, "core/member_detail.html", {"member": member})
+
+
+def _resume_download(file, filename):
+    if not file:
+        raise Http404
+    try:
+        stream = file.open("rb")
+    except FileNotFoundError as exc:
+        raise Http404 from exc
+    return FileResponse(stream, as_attachment=True, filename=filename, content_type="application/pdf")
+
+
+@require_GET
+def company_resume(request):
+    return _resume_download(SiteSettings.load().resume_pdf, "Zhasco-Resume.pdf")
+
+
+@require_GET
+def member_resume(request, pk):
+    member = get_object_or_404(TeamMember, pk=pk, is_published=True)
+    return _resume_download(member.resume_pdf, f"CV-{member.pk}.pdf")
 
 
 def quality(request):

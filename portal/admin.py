@@ -4,7 +4,7 @@ from django import forms
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.validators import UnicodeUsernameValidator
-from django.db import transaction
+from django.db import models, transaction
 from django.urls import path, reverse
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import JsonResponse
@@ -17,6 +17,7 @@ from unfold.widgets import UnfoldAdminTextInputWidget, UnfoldAdminPasswordWidget
 
 from core.jalali import JalaliAdminMixin
 from core.templatetags.zh import jdate
+from core.widgets import RichTextWidget
 from .forms import DocumentUploadForm, eligible_projects
 from .services import can_upload, publish_document
 from .models import AccessLog, Attachment, Document, EmployerAccount, Revision, validate_file
@@ -219,6 +220,7 @@ class DueFilter(admin.SimpleListFilter):
 
 @admin.register(Revision)
 class RevisionAdmin(JalaliAdminMixin, ModelAdmin):
+    formfield_overrides = {models.TextField: {"widget": RichTextWidget}}
     def has_module_permission(self, request):
         return False
 

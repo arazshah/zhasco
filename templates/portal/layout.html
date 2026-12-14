@@ -12,7 +12,7 @@
 <a class="skip" href="#main">پرش به محتوا</a>
 <header class="portal-header"><div class="wrap portal-bar">
   <a class="portal-brand" href="{% url 'portal:index' %}"><img src="{% static 'img/logo-full.png' %}" alt="مهندسین مشاور ژرف آذران صدر"><span>پنل کارفرمایان</span></a>
-  {% if user.is_authenticated %}<nav class="portal-bar" aria-label="حساب کاربری"><a href="{% url 'portal:index' %}">پروژه‌های من</a><form method="post" action="{% url 'portal:logout' %}">{% csrf_token %}<button class="portal-quiet" type="submit">خروج از حساب</button></form></nav>{% else %}<a href="{% url 'core:home' %}">بازگشت به سایت</a>{% endif %}
+  <nav class="portal-bar portal-actions" aria-label="پیوندهای پرتال"><a href="{% url 'core:home' %}">بازگشت به صفحه اصلی سایت</a>{% if user.is_authenticated %}<a href="{% url 'portal:index' %}">پروژه‌های من</a><form method="post" action="{% url 'portal:logout' %}">{% csrf_token %}<button class="portal-quiet" type="submit">خروج از حساب</button></form>{% endif %}</nav>
 </div></header>
 <main id="main" class="wrap portal" tabindex="-1">{% block portal %}{% endblock %}</main>
 <footer class="wrap portal-footer">مهندسین مشاور ژرف آذران صدر <span>سامانه اسناد پروژه‌ها</span></footer>
