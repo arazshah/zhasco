@@ -1,14 +1,53 @@
 {% load zh %}
-<a class="pcard" href="{{ p.get_absolute_url }}">
-  <span class="pcard-top">
-    {% if p.contract_row != None %}<span class="tag contract-row">ردیف پیمان {{ p.contract_row|fa }}</span>{% endif %}
-    <span class="status status-{{ p.status }}">{{ p.get_status_display }}</span>
+<a class="pcard project-card" href="{{ p.get_absolute_url }}">
+  <span class="project-card-header">
+    {% if p.contract_row != None %}
+      <span class="project-card-contract">{% include "partials/project_card_icon.html" with icon="contract" only %}<span>ردیف پیمان {{ p.contract_row|fa }}</span></span>
+    {% endif %}
+    <span class="project-card-status project-card-status-{{ p.status }}">
+      {% if p.status == "ongoing" %}{% include "partials/project_card_icon.html" with icon="ongoing" only %}
+      {% else %}{% include "partials/project_card_icon.html" with icon="completed" only %}{% endif %}
+      {{ p.get_status_display }}
+    </span>
   </span>
+
   <strong class="pcard-title">{{ p.title }}</strong>
-  <span class="pcard-meta">
-    <span>{{ p.province.name }}{% if p.county %} · {{ p.county }}{% endif %}</span>
-    <span>{{ p.employer_name|truncatechars:48 }}</span>
-    {% if p.service_id %}<span>{{ p.service.title }}</span>{% endif %}
-    {% if p.end_label %}<span>{{ p.end_label|fa }}</span>{% endif %}
+
+  <span class="project-card-facts">
+    {% if p.service_id %}
+      <span class="project-card-fact">
+        {% include "partials/icon.html" with name=p.service.icon only %}
+        <span class="project-card-label">حوزه خدمات</span>
+        <bdi>{{ p.service.title }}</bdi>
+      </span>
+    {% endif %}
+    <span class="project-card-fact">
+      {% include "partials/icon.html" with name="gis" only %}
+      <span class="project-card-label">موقعیت</span>
+      <bdi>{{ p.province.name }}{% if p.county %}، {{ p.county }}{% endif %}</bdi>
+    </span>
+    {% if p.employer_name %}
+      <span class="project-card-fact">
+        {% include "partials/project_card_icon.html" with icon="employer" only %}
+        <span class="project-card-label">کارفرما</span>
+        <bdi>{{ p.employer_name }}</bdi>
+      </span>
+    {% endif %}
+    {% if p.scale %}
+      <span class="project-card-fact">
+        {% include "partials/project_card_icon.html" with icon="scale" only %}
+        <span class="project-card-label">مقیاس</span>
+        <bdi>{{ p.scale|fa }}</bdi>
+      </span>
+    {% endif %}
+    {% if p.status == "completed" and p.end_year %}
+      <span class="project-card-fact">
+        {% include "partials/project_card_icon.html" with icon="calendar" only %}
+        <span class="project-card-label">زمان اتمام</span>
+        <bdi>{{ p.end_label|fa }}</bdi>
+      </span>
+    {% endif %}
   </span>
+
+  <span class="project-card-footer">مشاهده جزئیات پروژه {% include "partials/project_card_icon.html" with icon="arrow" only %}</span>
 </a>

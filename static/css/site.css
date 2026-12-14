@@ -171,9 +171,72 @@ p { margin: 0 0 1em; }
 .svc-gis, .svc-survey { background: linear-gradient(135deg, var(--purple) 0, #5d1a62 100%); }
 .svc-green { background: linear-gradient(135deg, #3c9a6a 0, #1f6b45 100%); }
 
-.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
 .pcard { display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; color: var(--ink); transition: transform .2s, box-shadow .2s; }
 .pcard:hover { transform: translateY(-3px); box-shadow: var(--shadow); color: var(--ink); }
+.project-card {
+  --project-line: #e2e9ec;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(14px, 3vw, 20px);
+  border-color: var(--project-line);
+  box-shadow: 0 2px 6px rgba(13, 42, 58, .04);
+}
+.project-card:hover { border-color: #9dc5d5; }
+.project-card:focus-visible { outline: 3px solid var(--teal-d); outline-offset: 3px; }
+.project-card-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.project-card svg { width: 18px; height: 18px; flex: none; }
+.project-card-contract, .project-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: .79rem;
+  font-weight: 750;
+  line-height: 1.65;
+}
+.project-card-contract { background: #e8f3f8; color: var(--teal-d); font-variant-numeric: tabular-nums; }
+.project-card-status { margin-inline-start: auto; }
+.project-card-status-ongoing { background: #fff3dc; color: #854506; }
+.project-card-status-completed { background: #e8f5ee; color: #1b6542; }
+.project-card .pcard-title { font-size: 1.05rem; overflow-wrap: anywhere; }
+.project-card-facts {
+  display: grid;
+  gap: 7px;
+  padding: 11px 10px;
+  background: #f5f8fa;
+  border-radius: 9px;
+}
+.project-card-fact {
+  display: grid;
+  grid-template-columns: 18px 4.65rem minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
+  font-size: .83rem;
+  line-height: 1.65;
+}
+.project-card-fact svg { color: var(--teal-d); margin-block-start: 2px; }
+.project-card-label { color: var(--ink-2); }
+.project-card-fact bdi { text-align: right; overflow-wrap: anywhere; font-weight: 650; }
+.project-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: auto;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--project-line);
+  color: var(--teal-d);
+  font-size: .87rem;
+  font-weight: 750;
+}
+.project-card:hover .project-card-footer,
+.project-card:focus-visible .project-card-footer { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) {
+  .project-card { transition: none; }
+  .project-card:hover { transform: none; }
+}
 .pcard.post { padding: 0 0 18px; overflow: hidden; }
 .pcard.post > :not(img) { padding-inline: 18px; }
 .pcard.post img { aspect-ratio: 16/9; object-fit: cover; width: 100%; }
@@ -340,7 +403,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--teal); bord
 .org-chart img { width: 100%; height: auto; }
 .prose a { text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
 
-.contract-row { background: var(--teal-l); color: var(--teal-d); font-weight: 700; }
 .resume-button, .member-cv { display: inline-flex; align-items: center; gap: .45rem; }
 .resume-button bdi { font-size: .75em; border: 1px solid currentColor; border-radius: .3em; padding-inline: .35em; }
 .member-cv { margin-block-start: .65rem; font-weight: 700; color: var(--teal-d); }
