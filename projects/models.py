@@ -59,7 +59,7 @@ class Project(models.Model):
                                      help_text="مثال: ۱۴۰۱/۰۳/۲۸")
     end_year = models.PositiveSmallIntegerField("سال اتمام (شمسی)", null=True, blank=True)
     end_month = models.PositiveSmallIntegerField("ماه اتمام", choices=MONTHS, null=True, blank=True)
-    scale = models.CharField("مقیاس پروژه", max_length=80, blank=True, help_text="مثلاً ۴۰۰۰ هکتار یا ۱۴۴ کیلومتر")
+    scale = models.CharField("مقیاس / مساحت پروژه", max_length=80, blank=True, help_text="مثلاً ۴۰۰۰ هکتار یا ۱۴۴ کیلومتر")
     description = models.TextField("توضیحات", blank=True)
     cover = models.ImageField("تصویر شاخص", upload_to="projects/", blank=True)
     is_featured = models.BooleanField("پروژه شاخص (نمایش در صفحه اصلی)", default=False)

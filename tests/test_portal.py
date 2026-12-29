@@ -117,6 +117,16 @@ class PortalTests(TestCase):
         revision = Revision.objects.get(document=self.document, version=3)
         self.assertTrue((Path(self.directory.name) / 'private_project_files' / revision.attachments.get().key).exists())
 
+    def test_document_deletion_removes_private_files_and_preserves_access_history(self):
+        log = AccessLog.objects.create(user=self.customer, attachment=self.file, action='download')
+        path = Path(self.directory.name) / 'private_project_files' / self.file.key
+        self.assertTrue(path.exists())
+        with self.captureOnCommitCallbacks(execute=True):
+            self.document.delete()
+        self.assertFalse(path.exists())
+        log.refresh_from_db()
+        self.assertIsNone(log.attachment_id)
+
     def test_create_and_manage_employer_account(self):
         employer = Client.objects.create(name='کارفرمای آزمایشی')
         self.client.force_login(self.admin)
@@ -247,9 +257,9 @@ class PortalTests(TestCase):
         self.assertEqual(Document.objects.count(), initial_documents)
         self.assertEqual(set(directory.iterdir()), initial_files)
 
-    def test_six_categories_and_legacy_documents_remain_available(self):
+    def test_split_statement_categories_and_legacy_documents_remain_available(self):
         self.client.force_login(self.admin)
-        for category in ['contract', 'guarantee', 'statement', 'minutes', 'incoming', 'outgoing']:
+        for category in ['contract', 'guarantee', 'statement_consultant', 'statement_contractor', 'minutes', 'incoming', 'outgoing']:
             response = self.client.post(reverse('admin:portal_document_add'), self.upload_data(category=category))
             self.assertEqual(response.status_code, 302)
         self.client.force_login(self.customer)

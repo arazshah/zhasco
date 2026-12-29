@@ -37,7 +37,7 @@
       <a href="{% url 'regulations:list' %}" {% if n == 'regulations' %}aria-current="page"{% endif %}>بخشنامه، آیین‌نامه و نشریه</a>
       <a class="btn btn-sm nav-cta" href="{% url 'core:contact' %}">تماس با ما</a>
       <a href="{% url 'portal:index' %}">پنل کارفرمایان</a>
-      {% for link in navigation_links %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}
+      {% for link in navigation_links %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.title }}</a>{% endfor %}
       {% endwith %}
     </nav>
   </div>

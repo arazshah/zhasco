@@ -27,7 +27,9 @@ class PortfolioTests(TestCase):
     def test_editable_navigation(self):
         self.assertContains(self.client.get("/about/"), 'href="https://postgis.ir"')
         link = NavigationLink.objects.create(title="لینک نمونه", url="/team/")
-        self.assertContains(self.client.get("/about/"), 'href="/team/">لینک نمونه')
+        response = self.client.get("/about/")
+        self.assertContains(response, 'href="/team/" target="_blank" rel="noopener noreferrer">لینک نمونه')
+        self.assertNotContains(response, 'href="/projects/" target="_blank"')
         link.is_active = False
         link.save()
         self.assertNotContains(self.client.get("/about/"), "لینک نمونه")

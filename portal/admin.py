@@ -196,10 +196,15 @@ class AttachmentInline(TabularInline):
         return not (obj and obj.published_at) and super().has_add_permission(request, obj)
 
     def has_change_permission(self, request, obj=None):
-        return not (obj and obj.published_at) and super().has_change_permission(request, obj)
+        return super().has_change_permission(request, obj)
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj and obj.published_at:
+            return ['title', 'upload', 'file_link']
+        return ['file_link']
 
     def has_delete_permission(self, request, obj=None):
-        return not (obj and obj.published_at) and super().has_delete_permission(request, obj)
+        return super().has_delete_permission(request, obj)
 
 
 class DueFilter(admin.SimpleListFilter):

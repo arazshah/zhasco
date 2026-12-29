@@ -3,7 +3,9 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from PIL import Image
 
 from core.jalali import DIGITS
@@ -54,8 +56,13 @@ class EmployerAccount(models.Model):
 
 
 class Document(models.Model):
-    NEW_CATEGORIES = [('contract', 'قرارداد'), ('guarantee', 'تضامین'), ('statement', 'صورت‌وضعیت‌ها'), ('minutes', 'صورت‌جلسات'), ('incoming', 'مکاتبات ورودی'), ('outgoing', 'مکاتبات خروجی')]
-    CATEGORY = [*NEW_CATEGORIES, ('letter', 'مکاتبات (آرشیو قبلی)'), ('other', 'صورت‌جلسات و سایر مدارک (آرشیو قبلی)'), ('legacy_contract', 'قرارداد و تضامین (آرشیو قبلی)')]
+    NEW_CATEGORIES = [('contract', 'قرارداد'), ('guarantee', 'تضامین'),
+                      ('statement_consultant', 'صورت‌وضعیت مشاور'), ('statement_contractor', 'صورت‌وضعیت پیمانکار'),
+                      ('minutes', 'صورت‌جلسات'), ('incoming', 'مکاتبات ورودی'), ('outgoing', 'مکاتبات خروجی')]
+    CATEGORY = [*NEW_CATEGORIES, ('letter', 'مکاتبات (آرشیو قبلی)'),
+                ('other', 'صورت‌جلسات و سایر مدارک (آرشیو قبلی)'),
+                ('legacy_contract', 'قرارداد و تضامین (آرشیو قبلی)'),
+                ('legacy_statement', 'صورت‌وضعیت‌ها (آرشیو قبلی)')]
     project = models.ForeignKey('projects.Project', on_delete=models.PROTECT, related_name='portal_documents', verbose_name='پروژه')
     category = models.CharField('دسته', max_length=20, choices=CATEGORY)
     title = models.CharField('عنوان پرونده', max_length=250)
@@ -74,7 +81,7 @@ class Document(models.Model):
 
 
 class Revision(models.Model):
-    document = models.ForeignKey(Document, on_delete=models.PROTECT, related_name='revisions', verbose_name='پرونده')
+    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='revisions', verbose_name='پرونده')
     version = models.PositiveIntegerField('نسخه')
     title = models.CharField('عنوان سند/موضوع', max_length=250)
     kind = models.CharField('نوع مدرک', max_length=120, blank=True)
@@ -113,7 +120,7 @@ class Revision(models.Model):
 
 
 class Attachment(models.Model):
-    revision = models.ForeignKey(Revision, on_delete=models.PROTECT, related_name='attachments')
+    revision = models.ForeignKey(Revision, on_delete=models.CASCADE, related_name='attachments')
     title = models.CharField('عنوان فایل', max_length=200)
     key = models.CharField(max_length=100, editable=False)
     filename = models.CharField(max_length=255, editable=False)
@@ -135,10 +142,18 @@ class Attachment(models.Model):
 
 class AccessLog(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
-    attachment = models.ForeignKey(Attachment, on_delete=models.PROTECT)
+    attachment = models.ForeignKey(Attachment, on_delete=models.SET_NULL, null=True, blank=True)
     action = models.CharField(max_length=20)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = 'سابقه دسترسی'
         verbose_name_plural = 'سوابق دسترسی'
+
+
+@receiver(post_delete, sender=Attachment)
+def remove_attachment_file_after_delete(sender, instance, **kwargs):
+    """Remove private upload only after the database deletion commits."""
+    if instance.key:
+        path = settings.DATA_DIR / 'private_project_files' / instance.key
+        transaction.on_commit(lambda: path.unlink(missing_ok=True))
