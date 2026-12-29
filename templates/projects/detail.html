@@ -25,7 +25,7 @@
       {% if p.contract_row != None %}<dt>ردیف پیمان</dt><dd>{{ p.contract_row|fa }}</dd>{% endif %}
       {% if p.contract_date %}<dt>تاریخ قرارداد</dt><dd>{{ p.contract_date|fa }}</dd>{% endif %}
       {% if p.show_contract_number and p.contract_number %}<dt>شماره قرارداد</dt><dd dir="ltr" style="text-align:right">{{ p.contract_number|fa }}</dd>{% endif %}
-      {% if p.scale %}<dt>مقیاس</dt><dd>{{ p.scale|fa }}</dd>{% endif %}
+      {% if p.scale %}<dt>مقیاس / مساحت پروژه</dt><dd>{{ p.scale|fa }}</dd>{% endif %}
     </dl></aside>
 </div></div>
 {% endblock %}
